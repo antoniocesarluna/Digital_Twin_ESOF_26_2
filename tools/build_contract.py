@@ -5,6 +5,7 @@ SIRGAS 2000 / UTM 23S por transformação afim aproximada (sem georreferenciamen
 import copy
 import json
 import pathlib
+import sys
 
 from pyproj import Transformer
 
@@ -243,11 +244,40 @@ CTX = {"@context": {"@version": 1.1,
 dump("schemas/jsonld/context.jsonld", CTX)
 
 # ---------------- exemplos a partir do mapa ----------------
-# Âncora aproximada: pixel (700,600) do mapa ≈ (-46.6519, -23.5470) WGS 84; escala 0,28 m/pixel.
+# Georreferenciamento do mapa oficial (2048 x 1456 px).
+# Até 07/12/2026 usava-se uma âncora única (pixel 700,600) com escala 0,28 m/px e sem rotação, o que
+# deslocava e girava o campus em relação à imagem de satélite. Agora a conversão pixel -> EPSG:31983 é um
+# ajuste afim por mínimos quadrados sobre pontos de controle identificados na imagem de satélite Esri
+# World Imagery exibida pelo G5. Precisão estimada: 5 a 15 m (o mapa oficial é ilustrativo, não cartográfico).
+# Para refinar, troque as coordenadas abaixo por pontos medidos (por exemplo, no Google Maps) e rode este script.
+PONTOS_CONTROLE = [  # (pixel do mapa oficial, (longitude, latitude) WGS 84, referência)
+    ((610, 157), (-46.652129, -23.545835), "telhado piramidal do Ed. 01 (CHCM)"),
+    ((695, 257), (-46.651803, -23.546073), "telhado piramidal do Ed. 03 (FDIR)"),
+    ((435, 848), (-46.652278, -23.548020), "centro das quadras esportivas 52"),
+    ((1286, 938), (-46.649291, -23.547968), "cruzamento R. Maria Antônia x R. da Consolação"),
+    ((304, 1096), (-46.652459, -23.548937), "cruzamento R. Piauí x R. da Consolação"),
+]
 t = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
-E0, N0 = t.transform(-46.6519, -23.5470)
-ESC = 0.28
-def p(x, y): return [round(E0 + (x - 700) * ESC, 2), round(N0 - (y - 600) * ESC, 2)]
+def _afim(pontos):
+    """Resolve E = a*x + b*y + c e N = d*x + e*y + f por mínimos quadrados (sem numpy)."""
+    linhas = [(x, y, 1.0) for (x, y), _, _ in pontos]
+    alvo = [t.transform(lon, lat) for _, (lon, lat), _ in pontos]
+    def resolver(v):
+        m = [[sum(li[i] * li[j] for li in linhas) for j in range(3)] for i in range(3)]
+        r = [sum(li[i] * vi for li, vi in zip(linhas, v)) for i in range(3)]
+        for c in range(3):  # eliminação de Gauss com pivotamento parcial
+            k = max(range(c, 3), key=lambda i: abs(m[i][c])); m[c], m[k] = m[k], m[c]; r[c], r[k] = r[k], r[c]
+            for i in range(c + 1, 3):
+                fator = m[i][c] / m[c][c]
+                m[i] = [a - fator * b for a, b in zip(m[i], m[c])]; r[i] -= fator * r[c]
+        sol = [0.0, 0.0, 0.0]
+        for i in (2, 1, 0):
+            sol[i] = (r[i] - sum(m[i][j] * sol[j] for j in range(i + 1, 3))) / m[i][i]
+        return sol
+    return resolver([e for e, _ in alvo]), resolver([n for _, n in alvo])
+COEF_E, COEF_N = _afim(PONTOS_CONTROLE)
+def p(x, y): return [round(COEF_E[0] * x + COEF_E[1] * y + COEF_E[2], 2), round(COEF_N[0] * x + COEF_N[1] * y + COEF_N[2], 2)]
+E0, N0 = p(700, 600)
 def box(x1, y1, x2, y2): return {"type": "Polygon", "coordinates": [[p(x1, y1), p(x2, y1), p(x2, y2), p(x1, y2), p(x1, y1)]]}
 def poly(pts): return {"type": "Polygon", "coordinates": [[p(*q) for q in pts] + [p(*pts[0])]]}
 def line(pts): return {"type": "LineString", "coordinates": [p(*q) for q in pts]}
@@ -255,8 +285,10 @@ def pt(x, y): return {"type": "Point", "coordinates": p(x, y)}
 U = "urn:upm:campus-hig:"
 meta = {"versao": 1, "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"}
 
-PERIM = poly([(120, 455), (590, 75), (1285, 945), (300, 1065)])
-ADI = p(0, 1160) + p(2048, 0)
+# Perímetro: exclui o quarteirão dos edifícios externos 117 e 139 (R. Maria Antônia)
+PERIM = poly([(120, 455), (590, 75), (850, 350), (995, 650), (1010, 800), (1090, 975), (300, 1065)])
+_cantos = [p(0, 0), p(2048, 0), p(0, 1160), p(2048, 1160)]
+ADI = [min(c[0] for c in _cantos), min(c[1] for c in _cantos), max(c[0] for c in _cantos), max(c[1] for c in _cantos)]
 CAMPUS = {"id": U + "campus:higienopolis", "nome": "Campus Higienópolis", "crs": CRS,
           "perimetro": PERIM, "areaDeInteresse": ADI}
 ed31 = {"tipo": "Edificacao", "id": U + "edificacao:31", "crs": CRS, "numeroMapa": 31,
@@ -313,6 +345,67 @@ for o in VALID:
     dump(f"examples/valid/{o['id'].split(':', 3)[-1].replace(':', '-')}.json", o)
 modelo = {"versaoContrato": VERSAO, "campus": CAMPUS, "objetos": VALID}
 dump("examples/valid/modelo-campus-higienopolis.json", modelo)
+
+# ---------------- Campus completo ----------------
+# Todas as edificações das legendas do mapa, com pegada esquemática ajustada automaticamente
+# para respeitar as invariantes (perímetro, áreas verdes, vias e outras edificações).
+sys.path.insert(0, str(ROOT / "tools"))
+import dados_mapa_campus as MAPA  # noqa: E402
+from shapely.geometry import LineString as _Lin
+from shapely.geometry import Point as _Pt
+from shapely.geometry import Polygon as _Pol  # noqa: E402
+from shapely.geometry import box as _box
+
+_per_px = _Pol([(120, 455), (590, 75), (850, 350), (995, 650), (1010, 800), (1090, 975), (300, 1065)])
+_vias_px = [_Lin([(280, 1095), (1310, 975)]), _Lin([(95, 440), (575, 50)])] + [_Lin(pts) for _, _, pts in MAPA.VIAS]
+_ocupado = [_box(660, 650, 740, 740), _box(920, 880, 1010, 970), _box(410, 270, 510, 370), _box(785, 860, 845, 920),
+            _box(760, 155, 815, 210), _box(1490, 700, 1580, 770)]
+_verdes = [_box(500, 180, 580, 260)] + [_Pol(pts) for _, _, _, pts in MAPA.AREAS_VERDES]
+_DESLOC = sorted({(dx, dy) for dx in range(-36, 37, 6) for dy in range(-36, 37, 6)}, key=lambda d: d[0] ** 2 + d[1] ** 2)
+def _pegada(x0, y0, interna):
+    for meia, (dx, dy) in ((m, d) for m in range(26, 9, -2) for d in _DESLOC):
+        x, y = x0 + dx, y0 + dy
+        b = _box(x - meia, y - meia, x + meia, y + meia)
+        if interna and not _per_px.buffer(-1).covers(b): continue
+        if not interna and _per_px.intersection(b).area > 0: continue
+        if any(b.intersection(o).area > 0 for o in _ocupado + _verdes): continue
+        if any(b.buffer(1).intersects(v) for v in _vias_px): continue
+        _ocupado.append(b); return [(round(a), round(c)) for a, c in list(b.exterior.coords)[:-1]]
+    raise SystemExit(f"não coube uma pegada no ponto ({x}, {y})")
+def _gid(n): return f"{n:02d}" if n < 10 else str(n)
+completo = []
+for n, nome, hom, uso, unid, x, y in MAPA.INTERNAS:
+    o = {"tipo": "Edificacao", "id": U + f"edificacao:{_gid(n)}", "crs": CRS, "numeroMapa": n, "nome": nome}
+    if hom: o["homenageado"] = hom
+    o.update(localizacao="interna", categoriaUso=uso)
+    if unid: o["unidadesOcupantes"] = unid
+    o.update(situacao="ativo", geometria=poly(_pegada(x, y, True)), metadados=meta)
+    completo.append(o)
+for n, nome, hom, uso, unid, rua, slug, x, y in MAPA.EXTERNAS:
+    o = {"tipo": "Edificacao", "id": U + f"edificacao:ext-{slug}-{n}", "crs": CRS, "numeroMapa": n, "nome": nome}
+    if hom: o["homenageado"] = hom
+    o.update(localizacao="externa", categoriaUso=uso, unidadesOcupantes=unid,
+             endereco={"logradouro": rua, "numero": str(n), "municipio": "São Paulo", "uf": "SP"},
+             situacao="ativo", geometria=poly(_pegada(x, y, False)), metadados=meta)
+    completo.append(o)
+for n, rua, num, x, y in MAPA.PORTARIAS:
+    q = _per_px.exterior.interpolate(_per_px.exterior.project(_Pt(x, y)))
+    completo.append({"tipo": "PontoDeInteresse", "id": U + f"poi:portaria-{n:02d}", "crs": CRS, "nome": f"Portaria {n:02d}",
+                     "categoria": "portaria", "numeroPortaria": n,
+                     "endereco": {"logradouro": rua, "numero": num, "municipio": "São Paulo", "uf": "SP"},
+                     "geometria": pt(q.x, q.y), "metadados": meta})
+for slug, nome, cat, ref, x, y in MAPA.PONTOS:
+    o = {"tipo": "PontoDeInteresse", "id": U + f"poi:{slug}", "crs": CRS, "nome": nome, "categoria": cat}
+    if ref: o["edificacaoRef"] = U + f"edificacao:{ref}"
+    o.update(geometria=pt(x, y), metadados=meta); completo.append(o)
+for slug, nome, pts in MAPA.VIAS:
+    completo.append({"tipo": "Via", "id": U + f"via:{slug}", "crs": CRS, "nome": nome, "classe": "publica",
+                     "revestimento": "asfalto", "geometria": line(pts), "metadados": meta})
+for slug, nome, cob, pts in MAPA.AREAS_VERDES:
+    completo.append({"tipo": "AreaVerde", "id": U + f"area-verde:{slug}", "crs": CRS, "nome": nome, "cobertura": cob,
+                     "geometria": poly(pts), "metadados": meta})
+_todos = sorted(VALID + completo, key=lambda o: o["id"])
+dump("examples/valid/modelo-campus-completo.json", {"versaoContrato": VERSAO, "campus": CAMPUS, "objetos": _todos})
 
 def hist_41():
     v1 = copy.deepcopy(ed41); v1["metadados"] = {"versao": 1, "atualizadoEm": "2024-03-01T09:00:00-03:00",

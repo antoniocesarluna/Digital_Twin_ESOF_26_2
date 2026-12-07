@@ -1,5 +1,21 @@
 # Changelog — Contrato Campus Domain (Grupo 1)
 
+## [Georreferência e campus completo] — 2026-12-07
+Schemas inalterados: o contrato continua na versão 1.0.0. Mudam as coordenadas das fixtures.
+### Corrigido
+- Georreferência do mapa oficial: a âncora única (pixel 700,600; 0,28 m/px; sem rotação) deslocava e girava o
+  campus em relação ao satélite. Agora `tools/build_contract.py` faz um ajuste afim sobre cinco pontos de controle
+  medidos na imagem Esri World Imagery (`PONTOS_CONTROLE`; escala ~0,35 m/px, rotação ~11°). Precisão estimada: 5 a 15 m.
+- Perímetro refinado: exclui o quarteirão dos edifícios externos 117 e 139 (R. Maria Antônia).
+### Adicionado
+- `examples/valid/modelo-campus-completo.json`: as 53 edificações numeradas do mapa (40 internas e 13 externas),
+  7 portarias, 3 outros pontos de interesse (entre eles as quadras 52), 7 vias e 3 áreas verdes (73 objetos), com
+  pegadas esquemáticas que respeitam as invariantes. Inventário em `tools/dados_mapa_campus.py`; 08 e 14 constam da
+  legenda mas não do desenho, e o 101 não tem legenda nem endereço, por isso ficam de fora.
+- `tests/test_georreferencia.py` e `tests/test_campus_completo.py`.
+### Removido
+- `schemas/xsd/campus-ade.xsd`, que permanecia no repositório desde o primeiro commit (ADR-009) e quebrava o CI.
+
 ## [1.0.0] — 2026-11-25 — contrato aprovado
 Ajustes pedidos na apresentação de 24/11/2026 e requisitos complementares do professor.
 ### Removido (incompatível)
