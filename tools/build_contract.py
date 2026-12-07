@@ -8,6 +8,10 @@ import pathlib
 import sys
 
 from pyproj import Transformer
+from shapely.geometry import LineString as _Lin
+from shapely.geometry import Point as _Pt
+from shapely.geometry import Polygon as _Pol
+from shapely.geometry import box as _box
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSAO = "1.0.0"
@@ -245,38 +249,91 @@ dump("schemas/jsonld/context.jsonld", CTX)
 
 # ---------------- exemplos a partir do mapa ----------------
 # Georreferenciamento do mapa oficial (2048 x 1456 px).
-# Até 07/12/2026 usava-se uma âncora única (pixel 700,600) com escala 0,28 m/px e sem rotação, o que
-# deslocava e girava o campus em relação à imagem de satélite. Agora a conversão pixel -> EPSG:31983 é um
-# ajuste afim por mínimos quadrados sobre pontos de controle identificados na imagem de satélite Esri
-# World Imagery exibida pelo G5. Precisão estimada: 5 a 15 m (o mapa oficial é ilustrativo, não cartográfico).
-# Para refinar, troque as coordenadas abaixo por pontos medidos (por exemplo, no Google Maps) e rode este script.
-PONTOS_CONTROLE = [  # (pixel do mapa oficial, (longitude, latitude) WGS 84, referência)
-    ((610, 157), (-46.652129, -23.545835), "telhado piramidal do Ed. 01 (CHCM)"),
-    ((695, 257), (-46.651803, -23.546073), "telhado piramidal do Ed. 03 (FDIR)"),
-    ((435, 848), (-46.652278, -23.548020), "centro das quadras esportivas 52"),
-    ((1286, 938), (-46.649291, -23.547968), "cruzamento R. Maria Antônia x R. da Consolação"),
-    ((304, 1096), (-46.652459, -23.548937), "cruzamento R. Piauí x R. da Consolação"),
+# Histórico: até 07/12/2026 havia uma âncora única (pixel 700,600; 0,28 m/px; sem rotação), que deslocava e girava
+# o campus. O mapa oficial é ilustrativo: as distâncias entre ruas e prédios não estão em escala (no desenho, a
+# R. Maria Antônia e a R. Dr. Cesário Mota Jr. chegam à Consolação a 18 m uma da outra; na realidade são 72 m).
+# Por isso a georreferência tem três camadas:
+#   1. EXTERNOS_MEDIDOS: prédios externos medidos no Google Maps pelo G1 — a pegada sempre contém o ponto medido
+#      (centrada nele, ou recuada da rua quando o ponto está na fachada);
+#   2. RUAS_MEDIDAS e PERIMETRO_MEDIDO: ruas e quarteirão traçados sobre a imagem Esri World Imagery, guiados
+#      pelos prédios medidos (precisão de 5 a 10 m);
+#   3. ajuste afim (mínimos quadrados) sobre PONTOS_CONTROLE para posicionar o que só existe no mapa oficial
+#      (prédios internos, portarias, áreas verdes); as pegadas são deslocadas o mínimo necessário para caber
+#      no quarteirão real sem invadir ruas nem outros prédios.
+# Para refinar, corrija ou acrescente coordenadas medidas e rode este script.
+EXTERNOS_MEDIDOS = {  # numeroMapa: (longitude, latitude) — Google Maps, 07/12/2026
+    40: (-46.64818891474842, -23.54699936538214),    # R. Maria Borba, 40
+    44: (-46.64843796018638, -23.546936701692644),   # R. Maria Borba, 44
+    358: (-46.65154633862183, -23.545643033279617),  # R. Maria Antônia, 358
+    # 745, 733 e 691: os pontos medidos caíram sobre a rua ou do lado esquerdo; o G1 confirmou que os três ficam do lado
+    # direito de quem sai do cruzamento com a R. Itambé. Mantida a distância ao longo da rua, a 12 m do eixo (07/12/2026).
+    # Medidos: 745 (-46.651356, -23.545399); 733 (-46.651281, -23.545315); 691 (-46.650832, -23.545313).
+    745: (-46.65136131, -23.5454908),  # R. Major Sertório, 745
+    733: (-46.65129191, -23.54549435),  # R. Major Sertório, 733
+    691: (-46.6508446, -23.5455172),  # R. Major Sertório, 691
+    117: (-46.65004643648172, -23.547402804838374),  # R. Maria Antônia, 117
+    # 139: o ponto medido (-46.650024, -23.547093) caiu do outro lado da rua; o G1 confirmou que o prédio fica
+    # ao lado do 117, então ele foi rebatido para o mesmo lado, com o mesmo recuo do 117 (07/12/2026).
+    139: (-46.65020124, -23.54727499),   # R. Maria Antônia, 139
+}
+RUAS_MEDIDAS = {  # eixo das ruas, (longitude, latitude) — traçado do G1 sobre o Google Maps
+    "rua-da-consolacao": [(-46.652597, -23.549075), (-46.652368, -23.548996), (-46.649173, -23.547889), (-46.648806, -23.547762)],
+    "rua-piaui": [(-46.65355, -23.546949), (-46.652368, -23.548996), (-46.652275, -23.549155)],
+    "rua-itambe": [(-46.652203, -23.545387), (-46.65355, -23.546949), (-46.653733, -23.547161)],
+    "rua-maria-antonia": [(-46.649173, -23.547889), (-46.652203, -23.545387)],
+    "rua-major-sertorio": [(-46.652203, -23.545387), (-46.650374, -23.545433)],
+    "rua-cesario-mota-jr": [(-46.649173, -23.547889), (-46.649146, -23.547162), (-46.649135, -23.546771)],
+    "rua-maria-borba": [(-46.649146, -23.547162), (-46.648172, -23.54722)],
+}
+# Quarteirão do campus (alinhamento interno das ruas), sem os lotes dos externos 117 e 139
+PERIMETRO_MEDIDO = [(-46.652196, -23.545466), (-46.650201, -23.547113), (-46.650367, -23.547283), (-46.650037, -23.547556), (-46.649871, -23.547385), (-46.649334, -23.547829), (-46.652368, -23.54888), (-46.65348, -23.546955)]
+PONTOS_CONTROLE = [  # (pixel do mapa oficial, (longitude, latitude) WGS 84, referência) — base do ajuste afim
+    ((1535, 735), EXTERNOS_MEDIDOS[40], "Ed. externo 40 — R. Maria Borba, 40"),
+    ((1435, 731), EXTERNOS_MEDIDOS[44], "Ed. externo 44 — R. Maria Borba, 44"),
+    ((787.5, 182.5), EXTERNOS_MEDIDOS[358], "Ed. externo 358 — R. Maria Antônia, 358"),
+    ((835, 156), EXTERNOS_MEDIDOS[745], "Ed. externo 745 — R. Major Sertório, 745"),
+    ((876, 167), EXTERNOS_MEDIDOS[733], "Ed. externo 733 — R. Major Sertório, 733"),
+    ((941, 181), EXTERNOS_MEDIDOS[691], "Ed. externo 691 — R. Major Sertório, 691"),
+    ((1114, 837), EXTERNOS_MEDIDOS[117], "Ed. externo 117 — R. Maria Antônia, 117"),
+    ((1045, 721), EXTERNOS_MEDIDOS[139], "Ed. externo 139 — R. Maria Antônia, 139"),
+    ((600, 62), (-46.652203, -23.545387), "cruzamento R. Itambé x R. Maria Antônia x R. Major Sertório"),
+    ((120, 445), (-46.65355, -23.546949), "cruzamento R. Itambé x R. Piauí"),
+    ((304, 1096), (-46.652368, -23.548996), "cruzamento R. Piauí x R. da Consolação"),
+    ((1315, 970), (-46.649173, -23.547889), "cruzamento R. Maria Antônia x R. da Consolação"),
+    ((610, 157), (-46.652099, -23.545827), "telhado piramidal do Ed. 01 (CHCM)"),
+    ((695, 257), (-46.651806, -23.546092), "telhado piramidal do Ed. 03 (FDIR)"),
+    ((435, 848), (-46.652201, -23.548009), "centro das quadras esportivas 52"),
 ]
 t = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
+def _resolver(m, rhs):
+    """Eliminação de Gauss com pivotamento parcial; rhs é uma lista de colunas (sem numpy)."""
+    n = len(m); a = [linha[:] + [c[i] for c in rhs] for i, linha in enumerate(m)]
+    for c in range(n):
+        k = max(range(c, n), key=lambda i: abs(a[i][c])); a[c], a[k] = a[k], a[c]
+        for i in range(c + 1, n):
+            f = a[i][c] / a[c][c]
+            if f: a[i] = [x - f * y for x, y in zip(a[i], a[c])]
+    sol = [[0.0] * n for _ in rhs]
+    for j in range(len(rhs)):
+        for i in reversed(range(n)):
+            sol[j][i] = (a[i][n + j] - sum(a[i][k] * sol[j][k] for k in range(i + 1, n))) / a[i][i]
+    return sol
 def _afim(pontos):
-    """Resolve E = a*x + b*y + c e N = d*x + e*y + f por mínimos quadrados (sem numpy)."""
-    linhas = [(x, y, 1.0) for (x, y), _, _ in pontos]
-    alvo = [t.transform(lon, lat) for _, (lon, lat), _ in pontos]
-    def resolver(v):
-        m = [[sum(li[i] * li[j] for li in linhas) for j in range(3)] for i in range(3)]
-        r = [sum(li[i] * vi for li, vi in zip(linhas, v)) for i in range(3)]
-        for c in range(3):  # eliminação de Gauss com pivotamento parcial
-            k = max(range(c, 3), key=lambda i: abs(m[i][c])); m[c], m[k] = m[k], m[c]; r[c], r[k] = r[k], r[c]
-            for i in range(c + 1, 3):
-                fator = m[i][c] / m[c][c]
-                m[i] = [a - fator * b for a, b in zip(m[i], m[c])]; r[i] -= fator * r[c]
-        sol = [0.0, 0.0, 0.0]
-        for i in (2, 1, 0):
-            sol[i] = (r[i] - sum(m[i][j] * sol[j] for j in range(i + 1, 3))) / m[i][i]
-        return sol
-    return resolver([e for e, _ in alvo]), resolver([n for _, n in alvo])
+    """E = a*x + b*y + c e N = d*x + e*y + f por mínimos quadrados."""
+    lin = [(x, y, 1.0) for (x, y), _, _ in pontos]; alvo = [t.transform(*ll) for _, ll, _ in pontos]
+    m = [[sum(li[i] * li[j] for li in lin) for j in range(3)] for i in range(3)]
+    return _resolver(m, [[sum(li[i] * a[k] for li, a in zip(lin, alvo)) for i in range(3)] for k in (0, 1)])
 COEF_E, COEF_N = _afim(PONTOS_CONTROLE)
-def p(x, y): return [round(COEF_E[0] * x + COEF_E[1] * y + COEF_E[2], 2), round(COEF_N[0] * x + COEF_N[1] * y + COEF_N[2], 2)]
+def _utm(x, y): return COEF_E[0] * x + COEF_E[1] * y + COEF_E[2], COEF_N[0] * x + COEF_N[1] * y + COEF_N[2]
+def p(x, y): return [round(v, 2) for v in _utm(x, y)]
+_DET = COEF_E[0] * COEF_N[1] - COEF_E[1] * COEF_N[0]
+def px(lon, lat):
+    """Inverso do ajuste afim: coordenada WGS 84 -> pixel do mapa oficial."""
+    e, n = t.transform(lon, lat); e -= COEF_E[2]; n -= COEF_N[2]
+    return ((COEF_N[1] * e - COEF_E[1] * n) / _DET, (-COEF_N[0] * e + COEF_E[0] * n) / _DET)
+RUAS_PX = {k: [px(*ll) for ll in v] for k, v in RUAS_MEDIDAS.items()}
+PERIM_PX = [px(*ll) for ll in PERIMETRO_MEDIDO]
+def caixa(x, y, mx, my): return (x - mx, y - my, x + mx, y + my)
 E0, N0 = p(700, 600)
 def box(x1, y1, x2, y2): return {"type": "Polygon", "coordinates": [[p(x1, y1), p(x2, y1), p(x2, y2), p(x1, y2), p(x1, y1)]]}
 def poly(pts): return {"type": "Polygon", "coordinates": [[p(*q) for q in pts] + [p(*pts[0])]]}
@@ -285,8 +342,35 @@ def pt(x, y): return {"type": "Point", "coordinates": p(x, y)}
 U = "urn:upm:campus-hig:"
 meta = {"versao": 1, "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"}
 
-# Perímetro: exclui o quarteirão dos edifícios externos 117 e 139 (R. Maria Antônia)
-PERIM = poly([(120, 455), (590, 75), (850, 350), (995, 650), (1010, 800), (1090, 975), (300, 1065)])
+# Encaixe no quarteirão real: as posições do mapa oficial são deslocadas (e, se preciso, reduzidas) o mínimo
+# necessário para a caixa ficar dentro do perímetro medido sem invadir ruas nem outras caixas.
+_per_px = _Pol(PERIM_PX)
+_vias_px = [_Lin(pts) for pts in RUAS_PX.values()]
+_FIX: list = []
+_ESPIRAL = sorted({(dx, dy) for dx in range(-120, 121, 5) for dy in range(-120, 121, 5)}, key=lambda d: d[0] ** 2 + d[1] ** 2)
+def _encaixa(x1, y1, x2, y2, interna=True):
+    cx, cy, mx, my = (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) / 2, (y2 - y1) / 2
+    for f in (1, 0.9, 0.8, 0.7, 0.6):
+        for dx, dy in _ESPIRAL:
+            b = _box(cx + dx - mx * f, cy + dy - my * f, cx + dx + mx * f, cy + dy + my * f)
+            if interna and not _per_px.buffer(-2).covers(b): continue
+            if any(b.buffer(2).intersects(o) for o in _FIX): continue
+            if any(b.buffer(2).intersects(v) for v in _vias_px): continue
+            _FIX.append(b); return tuple(round(v, 1) for v in b.bounds)
+    raise SystemExit(f"não coube a caixa ({x1}, {y1}, {x2}, {y2})")
+def _na_borda(x, y):
+    q = _per_px.exterior.interpolate(_per_px.exterior.project(_Pt(x, y))); return q.x, q.y
+B358 = caixa(*px(*EXTERNOS_MEDIDOS[358]), 27.5, 27.5)
+B40E = caixa(*px(*EXTERNOS_MEDIDOS[40]), 45, 35)
+_FIX += [_box(*B358), _box(*B40E)]
+B_AV = _encaixa(500, 180, 580, 260)
+B31 = _encaixa(660, 650, 740, 740)
+B41 = _encaixa(920, 880, 1010, 970)
+B09 = _encaixa(410, 270, 510, 370)
+B40 = _encaixa(785, 860, 845, 920)
+
+# Perímetro: quarteirão real do campus (PERIMETRO_MEDIDO), sem os lotes dos externos 117 e 139
+PERIM = poly(PERIM_PX)
 _cantos = [p(0, 0), p(2048, 0), p(0, 1160), p(2048, 1160)]
 ADI = [min(c[0] for c in _cantos), min(c[1] for c in _cantos), max(c[0] for c in _cantos), max(c[1] for c in _cantos)]
 CAMPUS = {"id": U + "campus:higienopolis", "nome": "Campus Higienópolis", "crs": CRS,
@@ -294,52 +378,52 @@ CAMPUS = {"id": U + "campus:higienopolis", "nome": "Campus Higienópolis", "crs"
 ed31 = {"tipo": "Edificacao", "id": U + "edificacao:31", "crs": CRS, "numeroMapa": 31,
   "nome": "Faculdade de Computação e Informática (FCI)", "homenageado": "Ed. Paulo Breda Filho",
   "localizacao": "interna", "categoriaUso": "ensino", "unidadesOcupantes": ["FCI"],
-  "situacao": "ativo", "geometria": box(660, 650, 740, 740), "metadados": meta}
+  "situacao": "ativo", "geometria": box(*B31), "metadados": meta}
 ed41 = {"tipo": "Edificacao", "id": U + "edificacao:41", "crs": CRS, "numeroMapa": 41,
   "nome": "Edifício João Calvino", "homenageado": "Ed. João Calvino", "localizacao": "interna",
   "categoriaUso": "administrativo", "unidadesOcupantes": ["Reitoria e Pró-Reitorias"],
   "endereco": {"logradouro": "Rua da Consolação", "numero": "896", "municipio": "São Paulo", "uf": "SP"},
-  "situacao": "ativo", "geometria": box(920, 880, 1010, 970),
+  "situacao": "ativo", "geometria": box(*B41),
   "pavimentos": [
-     {"id": U + "pavimento:41-0", "numero": 0, "nome": "Térreo", "geometria": box(920, 880, 1010, 970)},
-     {"id": U + "pavimento:41-8", "numero": 8, "nome": "8º pavimento", "geometria": box(920, 880, 1010, 970),
+     {"id": U + "pavimento:41-0", "numero": 0, "nome": "Térreo", "geometria": box(*B41)},
+     {"id": U + "pavimento:41-8", "numero": 8, "nome": "8º pavimento", "geometria": box(*B41),
       "unidadesOcupantes": ["Coordenadoria Geral de Pós-Graduação Stricto Sensu (PRPG)"]}],
   "metadados": meta}
 ed09 = {"tipo": "Edificacao", "id": U + "edificacao:09", "crs": CRS, "numeroMapa": 9,
   "nome": "Faculdade de Arquitetura e Urbanismo (FAU)", "homenageado": "Ed. Cristiano Stockler das Neves",
   "localizacao": "interna", "categoriaUso": "ensino", "unidadesOcupantes": ["FAU"], "situacao": "ativo",
-  "geometria": box(410, 270, 510, 370), "metadados": meta}
+  "geometria": box(*B09), "metadados": meta}
 ed358 = {"tipo": "Edificacao", "id": U + "edificacao:ext-maria-antonia-358", "crs": CRS, "numeroMapa": 358,
   "nome": "Núcleo de Inovação e Tecnologia (NIT) / LPP / Bolsas / UPM Digital", "localizacao": "externa",
   "categoriaUso": "pesquisa", "unidadesOcupantes": ["NIT", "LPP", "Bolsas", "UPM Digital"],
   "endereco": {"logradouro": "Rua Maria Antônia", "numero": "358", "municipio": "São Paulo", "uf": "SP"},
-  "situacao": "ativo", "geometria": box(760, 155, 815, 210), "metadados": meta}
+  "situacao": "ativo", "geometria": box(*B358), "metadados": meta}
 ed40 = {"tipo": "Edificacao", "id": U + "edificacao:40", "crs": CRS, "numeroMapa": 40,
   "nome": "Universidade Presbiteriana Mackenzie (UPM)", "homenageado": "Ed. Antônio Bandeira Trajano",
   "localizacao": "interna", "categoriaUso": "ensino", "unidadesOcupantes": ["UPM"], "situacao": "ativo",
-  "geometria": box(785, 860, 845, 920), "metadados": meta}
+  "geometria": box(*B40), "metadados": meta}
 ed40e = {"tipo": "Edificacao", "id": U + "edificacao:ext-maria-borba-40", "crs": CRS, "numeroMapa": 40,
   "nome": "Pós-Graduação Lato Sensu", "homenageado": "Ed. Rev. Alexander Latimer Blackford", "localizacao": "externa",
   "categoriaUso": "ensino", "unidadesOcupantes": ["Pós-Graduação Lato Sensu"],
   "endereco": {"logradouro": "Rua Maria Borba", "numero": "40", "municipio": "São Paulo", "uf": "SP"},
-  "situacao": "ativo", "geometria": box(1490, 700, 1580, 770), "metadados": meta}
+  "situacao": "ativo", "geometria": box(*B40E), "metadados": meta}
 via_cons = {"tipo": "Via", "id": U + "via:rua-da-consolacao", "crs": CRS, "nome": "Rua da Consolação",
-  "classe": "publica", "revestimento": "asfalto", "geometria": line([(280, 1095), (1310, 975)]), "metadados": meta}
+  "classe": "publica", "revestimento": "asfalto", "geometria": line(RUAS_PX["rua-da-consolacao"]), "metadados": meta}
 via_ita = {"tipo": "Via", "id": U + "via:rua-itambe", "crs": CRS, "nome": "Rua Itambé",
-  "classe": "publica", "revestimento": "asfalto", "geometria": line([(95, 440), (575, 50)]), "metadados": meta}
+  "classe": "publica", "revestimento": "asfalto", "geometria": line(RUAS_PX["rua-itambe"]), "metadados": meta}
 port07 = {"tipo": "PontoDeInteresse", "id": U + "poi:portaria-07", "crs": CRS, "nome": "Portaria 07",
   "categoria": "portaria", "numeroPortaria": 7,
   "endereco": {"logradouro": "Rua da Consolação", "numero": "930", "municipio": "São Paulo", "uf": "SP"},
-  "geometria": pt(913, 991), "metadados": meta}
+  "geometria": pt(*_na_borda(913, 991)), "metadados": meta}
 port01 = {"tipo": "PontoDeInteresse", "id": U + "poi:portaria-01", "crs": CRS, "nome": "Portaria 01",
   "categoria": "portaria", "numeroPortaria": 1,
   "endereco": {"logradouro": "Rua Itambé", "numero": "185", "municipio": "São Paulo", "uf": "SP"},
-  "geometria": pt(157, 425), "metadados": meta}
+  "geometria": pt(*_na_borda(157, 425)), "metadados": meta}
 achados = {"tipo": "PontoDeInteresse", "id": U + "poi:achados-e-perdidos", "crs": CRS,
   "nome": "Achados e Perdidos", "categoria": "achados-e-perdidos", "edificacaoRef": U + "edificacao:35",
   "geometria": pt(764, 893), "metadados": meta}
 av = {"tipo": "AreaVerde", "id": U + "area-verde:bosque-norte", "crs": CRS, "nome": "Bosque do setor norte",
-  "cobertura": "arborea", "geometria": box(500, 180, 580, 260), "metadados": meta}
+  "cobertura": "arborea", "geometria": box(*B_AV), "metadados": meta}
 VALID = [ed31, ed41, ed09, ed40, ed358, ed40e, via_cons, via_ita, port07, port01, achados, av]
 for o in VALID:
     dump(f"examples/valid/{o['id'].split(':', 3)[-1].replace(':', '-')}.json", o)
@@ -351,29 +435,42 @@ dump("examples/valid/modelo-campus-higienopolis.json", modelo)
 # para respeitar as invariantes (perímetro, áreas verdes, vias e outras edificações).
 sys.path.insert(0, str(ROOT / "tools"))
 import dados_mapa_campus as MAPA  # noqa: E402
-from shapely.geometry import LineString as _Lin
-from shapely.geometry import Point as _Pt
-from shapely.geometry import Polygon as _Pol  # noqa: E402
-from shapely.geometry import box as _box
 
-_per_px = _Pol([(120, 455), (590, 75), (850, 350), (995, 650), (1010, 800), (1090, 975), (300, 1065)])
-_vias_px = [_Lin([(280, 1095), (1310, 975)]), _Lin([(95, 440), (575, 50)])] + [_Lin(pts) for _, _, pts in MAPA.VIAS]
-_ocupado = [_box(660, 650, 740, 740), _box(920, 880, 1010, 970), _box(410, 270, 510, 370), _box(785, 860, 845, 920),
-            _box(760, 155, 815, 210), _box(1490, 700, 1580, 770)]
-_verdes = [_box(500, 180, 580, 260)] + [_Pol(pts) for _, _, _, pts in MAPA.AREAS_VERDES]
+_ocupado = list(_FIX)
+_verdes = [_Pol(pts) for _, _, _, pts in MAPA.AREAS_VERDES]
 _DESLOC = sorted({(dx, dy) for dx in range(-36, 37, 6) for dy in range(-36, 37, 6)}, key=lambda d: d[0] ** 2 + d[1] ** 2)
-def _pegada(x0, y0, interna):
-    for meia, (dx, dy) in ((m, d) for m in range(26, 9, -2) for d in _DESLOC):
+def _dentro(m):
+    """Deslocamentos que deixam o ponto medido dentro da pegada ou na calçada em frente (até ~2 m), do menor para o maior."""
+    return sorted(((dx, dy) for dx in range(-m - 6, m + 7, 2) for dy in range(-m - 6, m + 7, 2)), key=lambda d: d[0] ** 2 + d[1] ** 2)
+_ESCALA = (COEF_E[0] ** 2 + COEF_N[0] ** 2) ** 0.5  # metros por pixel do mapa oficial
+_RECUO = 4 / _ESCALA  # prédios medidos: fachada a pelo menos 4 m do eixo da rua
+def _pegada(x0, y0, interna, fixo=False, meia_max=(26, 26)):
+    for meia, (dx, dy) in ((m, d) for m in range(26, 7, -2) for d in (_dentro(m) if fixo else _DESLOC)):
+        mx, my = (min(meia, meia_max[0]), min(meia, meia_max[1])) if fixo else (meia, meia)
         x, y = x0 + dx, y0 + dy
-        b = _box(x - meia, y - meia, x + meia, y + meia)
+        b = _box(x - mx, y - my, x + mx, y + my)
         if interna and not _per_px.buffer(-1).covers(b): continue
         if not interna and _per_px.intersection(b).area > 0: continue
         if any(b.intersection(o).area > 0 for o in _ocupado + _verdes): continue
         if any(b.buffer(1).intersects(v) for v in _vias_px): continue
+        if fixo and any(b.distance(v) < _RECUO for v in _vias_px): continue
         _ocupado.append(b); return [(round(a), round(c)) for a, c in list(b.exterior.coords)[:-1]]
     raise SystemExit(f"não coube uma pegada no ponto ({x}, {y})")
 def _gid(n): return f"{n:02d}" if n < 10 else str(n)
 completo = []
+# Externos medidos primeiro: ocupam o ponto medido antes que as pegadas do mapa sejam encaixadas.
+# Prédios medidos vizinhos (733 e 745 ficam a 7 m um do outro) dividem o espaço entre os pontos: a pegada fica
+# estreita na direção do vizinho e mantém a profundidade na outra.
+_PX_MED = {n: px(*ll) for n, ll in EXTERNOS_MEDIDOS.items()}
+def _meia_max(n):
+    x, y = _PX_MED[n]; lim = [26.0, 26.0]
+    for m, (a, b) in _PX_MED.items():
+        if m == n: continue
+        dx, dy = abs(x - a), abs(y - b)
+        if max(dx, dy) > 60: continue
+        eixo = 0 if dx >= dy else 1; lim[eixo] = min(lim[eixo], max(dx, dy) / 2 - 1)
+    return tuple(lim)
+_PEG_MEDIDAS = {n: _pegada(*_PX_MED[n], False, True, _meia_max(n)) for n, *_ in MAPA.EXTERNAS if n in EXTERNOS_MEDIDOS}
 for n, nome, hom, uso, unid, x, y in MAPA.INTERNAS:
     o = {"tipo": "Edificacao", "id": U + f"edificacao:{_gid(n)}", "crs": CRS, "numeroMapa": n, "nome": nome}
     if hom: o["homenageado"] = hom
@@ -386,7 +483,7 @@ for n, nome, hom, uso, unid, rua, slug, x, y in MAPA.EXTERNAS:
     if hom: o["homenageado"] = hom
     o.update(localizacao="externa", categoriaUso=uso, unidadesOcupantes=unid,
              endereco={"logradouro": rua, "numero": str(n), "municipio": "São Paulo", "uf": "SP"},
-             situacao="ativo", geometria=poly(_pegada(x, y, False)), metadados=meta)
+             situacao="ativo", geometria=poly(_PEG_MEDIDAS[n] if n in _PEG_MEDIDAS else _pegada(x, y, False)), metadados=meta)
     completo.append(o)
 for n, rua, num, x, y in MAPA.PORTARIAS:
     q = _per_px.exterior.interpolate(_per_px.exterior.project(_Pt(x, y)))
@@ -400,7 +497,7 @@ for slug, nome, cat, ref, x, y in MAPA.PONTOS:
     o.update(geometria=pt(x, y), metadados=meta); completo.append(o)
 for slug, nome, pts in MAPA.VIAS:
     completo.append({"tipo": "Via", "id": U + f"via:{slug}", "crs": CRS, "nome": nome, "classe": "publica",
-                     "revestimento": "asfalto", "geometria": line(pts), "metadados": meta})
+                     "revestimento": "asfalto", "geometria": line(RUAS_PX.get(slug, pts)), "metadados": meta})
 for slug, nome, cob, pts in MAPA.AREAS_VERDES:
     completo.append({"tipo": "AreaVerde", "id": U + f"area-verde:{slug}", "crs": CRS, "nome": nome, "cobertura": cob,
                      "geometria": poly(pts), "metadados": meta})
@@ -439,25 +536,25 @@ def s(k, v): return lambda o: o.__setitem__(k, v)
 inv("inv-02-fora-area-de-interesse", ed358, lambda o: (o.update(id=U+"edificacao:ext-teste-999", numeroMapa=999,
     endereco={"logradouro": "Rua de Teste", "numero": "999"}),
     o.__setitem__("geometria", box(3000, 3000, 3100, 3100))), "G1-ESP-002", "INV-02", True)
-inv("inv-03-poligono-autointersecao", ed31, s("geometria", poly([(660, 650), (740, 740), (740, 650), (660, 740)])),
+inv("inv-03-poligono-autointersecao", ed31, s("geometria", poly([(B31[0], B31[1]), (B31[2], B31[3]), (B31[2], B31[1]), (B31[0], B31[3])])),
     "G1-GEO-003", "INV-03")
 inv("inv-03b-anel-nao-fechado", ed31, lambda o: o["geometria"]["coordinates"][0].pop(), "G1-GEO-003", "INV-03")
 inv("inv-04-pavimento-fora-da-edificacao", ed41, lambda o: o["pavimentos"][1].__setitem__("geometria",
-    box(1000, 880, 1090, 970)), "G1-AGR-004", "INV-04")
+    box(B41[0] + 80, B41[1], B41[2] + 80, B41[3])), "G1-AGR-004", "INV-04")
 inv("inv-05-numero-pavimento-duplicado", ed41, lambda o: o["pavimentos"][0].__setitem__("numero", 8),
     "G1-AGR-005", "INV-05")
 inv("inv-06-via-atravessa-edificacao", via_cons, lambda o: o.update(id=U+"via:passagem-teste", nome="Passagem de teste",
-    classe="interna", geometria=line([(900, 920), (1030, 930)])), "G1-ESP-006", "INV-06", True)
+    classe="interna", geometria=line([(B41[0] - 3, (B41[1] + B41[3]) / 2), (B41[2] + 3, (B41[1] + B41[3]) / 2)])), "G1-ESP-006", "INV-06", True)
 inv("inv-07-poi-sem-categoria", achados, lambda o: o.pop("categoria"), "G1-SCH-001", "INV-07")
 inv("inv-08-area-verde-sobre-edificacao", av, lambda o: o.update(id=U+"area-verde:jardim-teste",
-    geometria=box(700, 700, 780, 780)), "G1-ESP-008", "INV-08", True)
+    geometria=box(B31[0] + 20, B31[1] + 20, B31[2] - 20, B31[3] - 20)), "G1-ESP-008", "INV-08", True)
 inv("inv-09-categoria-fora-do-vocabulario", ed31, s("categoriaUso", "laboratorio"), "G1-SCH-001", "INV-09")
 inv("inv-10-crs-diferente", ed31, s("crs", "EPSG:4326"), "G1-SCH-001", "INV-10")
 inv("inv-11-numero-mapa-duplicado", ed09, lambda o: o.update(id=U+"edificacao:09-bis"), "G1-ESP-011", "INV-11", True)
 inv("inv-12-interna-fora-do-perimetro", ed358, lambda o: (o.update(id=U+"edificacao:900", numeroMapa=900,
     localizacao="interna")), "G1-ESP-012", "INV-12", True)
 inv("inv-13-portaria-fora-do-perimetro", port07, lambda o: o.update(id=U+"poi:portaria-99", numeroPortaria=99,
-    geometria=pt(913, 1060)), "G1-ESP-013", "INV-13", True)
+    geometria=pt(_na_borda(913, 991)[0], _na_borda(913, 991)[1] + 60)), "G1-ESP-013", "INV-13", True)
 inv("inv-15-externa-numero-difere-do-endereco", ed358, s("numeroMapa", 359), "G1-AGR-015", "INV-15")
 h = hist_41(); h["versoes"][1]["versao"] = 3
 dump("examples/invalid/inv-16-historico-com-lacuna-de-versao.json",

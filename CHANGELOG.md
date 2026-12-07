@@ -1,5 +1,20 @@
 # Changelog — Contrato Campus Domain (Grupo 1)
 
+## [Ruas e prédios no lugar real] — 2026-12-07
+Schemas inalterados: o contrato continua na versão 1.0.0. Mudam as coordenadas das fixtures.
+### Corrigido
+- Ruas traçadas pelo G1 sobre o Google Maps (`RUAS_MEDIDAS`): Consolação, Piauí, Itambé, Maria Antônia,
+  Major Sertório, Dr. Cesário Mota Jr. e Maria Borba. O mapa oficial não está em escala, então as ruas deixam
+  de ser derivadas do desenho. Maria Antônia e Cesário Mota chegam juntas à Consolação.
+- Perímetro do campus = quarteirão real entre Itambé, Maria Antônia, Consolação e Piauí, recuado das calçadas
+  e sem os lotes dos externos 117 e 139 (`PERIMETRO_MEDIDO`, cerca de 8 ha).
+- Prédios externos medidos pelo G1 (`EXTERNOS_MEDIDOS`): 40 e 44 (R. Maria Borba), 117, 139 e 358
+  (R. Maria Antônia), 691, 733 e 745 (R. Major Sertório). A pegada contém o ponto medido ou fica a até 3 m dele.
+  O 139 foi colocado ao lado do 117, e o 691, o 733 e o 745 do lado direito de quem sai do cruzamento com a
+  Itambé, conforme conferência do G1; as coordenadas originais ficam registradas no gerador.
+- Prédios internos, portarias e áreas verdes seguem o ajuste afim do mapa oficial sobre esses pontos e são
+  encaixados no quarteirão real sem invadir ruas nem outros prédios.
+
 ## [Georreferência e campus completo] — 2026-12-07
 Schemas inalterados: o contrato continua na versão 1.0.0. Mudam as coordenadas das fixtures.
 ### Corrigido
