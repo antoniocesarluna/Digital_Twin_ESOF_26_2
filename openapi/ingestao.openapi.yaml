@@ -731,7 +731,7 @@ components:
           type: Feature
           geometry:
             type: Point
-            coordinates: [-46.65107893, -23.54805827]
+            coordinates: [-46.6509815, -23.54797487]
           properties:
             tipo: PontoDeInteresse
             nome: Achados e Perdidos
@@ -746,11 +746,11 @@ components:
           geometry:
             type: Polygon
             coordinates:
-              - - [-46.65161898, -23.54734033]
-                - [-46.65134916, -23.54730419]
-                - [-46.65128277, -23.54758745]
-                - [-46.65155268, -23.54762369]
-                - [-46.65161898, -23.54734033]
+              - - [-46.65155621, -23.54726361]
+                - [-46.65127126, -23.5472074]
+                - [-46.65119927, -23.54749785]
+                - [-46.65148423, -23.54755407]
+                - [-46.65155621, -23.54726361]
           properties:
             tipo: Edificacao
             numeroMapa: 31
