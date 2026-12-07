@@ -83,7 +83,8 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
     schema_rejeicao = operacoes[_ROTA + "/{id}/rejeitar"]["post"]["requestBody"]["content"]["application/json"]["schema"]
     validador_envio = Draft202012Validator({"components": componentes, **schema_envio})
     validador_rejeicao = Draft202012Validator(schema_rejeicao)
-    modelo = json.loads((_RAIZ / "examples/valid/modelo-campus-higienopolis.json").read_text(encoding="utf-8"))
+    arquivo_modelo = os.getenv("INGESTAO_MODELO", "examples/valid/modelo-campus-higienopolis.json")
+    modelo = json.loads((_RAIZ / arquivo_modelo).read_text(encoding="utf-8"))
     servico = ServicoIngestao(RepositorioSQLite(caminho_db or os.getenv("INGESTAO_DB", ".ingestao/campus.sqlite3"), modelo))
     contas = _identidades(identidades if identidades is not None else json.loads(os.getenv("INGESTAO_TOKENS", "{}")))
     origens = origens if origens is not None else [parte.strip() for parte in os.getenv("INGESTAO_ORIGENS", "").split(",") if parte.strip()]

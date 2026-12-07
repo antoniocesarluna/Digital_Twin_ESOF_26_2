@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,7 +116,11 @@ class RepositorioEmMemoria:
 
 
 def carregar_padrao() -> RepositorioEmMemoria:
-    """Fixture do Campus Higienópolis e históricos publicados pelo G1."""
-    modelo = json.loads(FIXTURE.read_text("utf-8"))
+    """Fixture do Campus Higienópolis e históricos publicados pelo G1.
+
+    CATALOGO_MODELO troca a fixture (por exemplo, pelo campus completo do G1 na demonstração).
+    """
+    caminho = os.getenv("CATALOGO_MODELO")
+    modelo = json.loads((RAIZ / caminho if caminho else FIXTURE).read_text("utf-8"))
     historicos = [json.loads(p.read_text("utf-8")) for p in HISTORICOS]
     return RepositorioEmMemoria(modelo["objetos"], historicos)

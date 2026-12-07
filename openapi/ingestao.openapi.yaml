@@ -716,7 +716,7 @@ components:
           type: Feature
           geometry:
             type: Point
-            coordinates: [-46.65190, -23.54724]
+            coordinates: [-46.65145, -23.54746]
           properties:
             tipo: PontoDeInteresse
             nome: Balcão de informações
@@ -731,7 +731,7 @@ components:
           type: Feature
           geometry:
             type: Point
-            coordinates: [-46.65172371, -23.54774259]
+            coordinates: [-46.65107893, -23.54805827]
           properties:
             tipo: PontoDeInteresse
             nome: Achados e Perdidos
@@ -746,11 +746,11 @@ components:
           geometry:
             type: Polygon
             coordinates:
-              - - [-46.65201123, -23.54712522]
-                - [-46.65179185, -23.54712755]
-                - [-46.65179469, -23.54735508]
-                - [-46.65201407, -23.54735275]
-                - [-46.65201123, -23.54712522]
+              - - [-46.65161898, -23.54734033]
+                - [-46.65134916, -23.54730419]
+                - [-46.65128277, -23.54758745]
+                - [-46.65155268, -23.54762369]
+                - [-46.65161898, -23.54734033]
           properties:
             tipo: Edificacao
             numeroMapa: 31
