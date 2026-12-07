@@ -3,30 +3,1261 @@
  "features": [
   {
    "type": "Feature",
+   "id": "urn:upm:campus-hig:area-verde:bosque-norte",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65250537,
+       -23.54593313
+      ],
+      [
+       -46.65223556,
+       -23.54589689
+      ],
+      [
+       -46.65217651,
+       -23.54614874
+      ],
+      [
+       -46.65244642,
+       -23.54618498
+      ],
+      [
+       -46.65250537,
+       -23.54593313
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "AreaVerde",
+    "nome": "Bosque do setor norte",
+    "cobertura": "arborea",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:area-verde:jardim-38-41",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65066135,
+       -23.54778982
+      ],
+      [
+       -46.65052634,
+       -23.54777175
+      ],
+      [
+       -46.65048952,
+       -23.54792918
+      ],
+      [
+       -46.65062443,
+       -23.54794725
+      ],
+      [
+       -46.65066135,
+       -23.54778982
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "AreaVerde",
+    "nome": "Jardim entre os edifícios 38 e 41",
+    "cobertura": "jardim",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:area-verde:jardim-rua-piaui",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65319112,
+       -23.54760971
+      ],
+      [
+       -46.65308319,
+       -23.54759523
+      ],
+      [
+       -46.65299205,
+       -23.54786548
+      ],
+      [
+       -46.65306622,
+       -23.54787544
+      ],
+      [
+       -46.65319112,
+       -23.54760971
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "AreaVerde",
+    "nome": "Jardim lateral da Rua Piauí",
+    "cobertura": "arborea",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:01",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65208286,
+       -23.54571728
+      ],
+      [
+       -46.65204446,
+       -23.54588104
+      ],
+      [
+       -46.65221988,
+       -23.54590455
+      ],
+      [
+       -46.65225819,
+       -23.54574088
+      ],
+      [
+       -46.65208286,
+       -23.54571728
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 1,
+    "nome": "Centro Histórico e Cultural Mackenzie (CHCM)",
+    "homenageado": "Ed. John Theron Mackenzie",
+    "localizacao": "interna",
+    "categoriaUso": "cultural",
+    "unidadesOcupantes": [
+     "CHCM"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:02",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65189944,
+       -23.54586154
+      ],
+      [
+       -46.65186104,
+       -23.54602531
+      ],
+      [
+       -46.65203646,
+       -23.54604882
+      ],
+      [
+       -46.65207477,
+       -23.54588506
+      ],
+      [
+       -46.65189944,
+       -23.54586154
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 2,
+    "nome": "Biblioteca Central",
+    "homenageado": "Ed. George Alexander",
+    "localizacao": "interna",
+    "categoriaUso": "cultural",
+    "unidadesOcupantes": [
+     "Biblioteca Central"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:03",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65171862,
+       -23.54600939
+      ],
+      [
+       -46.65168031,
+       -23.54617316
+      ],
+      [
+       -46.65185573,
+       -23.54619667
+      ],
+      [
+       -46.65189404,
+       -23.5460329
+      ],
+      [
+       -46.65171862,
+       -23.54600939
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 3,
+    "nome": "Faculdade de Direito (FDIR)",
+    "homenageado": "Ed. Horace Manley Lane",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "FDIR"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:04",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65154317,
+       -23.5461645
+      ],
+      [
+       -46.65150476,
+       -23.54632817
+      ],
+      [
+       -46.65168019,
+       -23.54635169
+      ],
+      [
+       -46.65171859,
+       -23.54618801
+      ],
+      [
+       -46.65154317,
+       -23.5461645
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 4,
+    "nome": "Escola de Engenharia (EE)",
+    "homenageado": "Ed. Alfred Cownley Slater",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:05",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65140488,
+       -23.54635371
+      ],
+      [
+       -46.65136657,
+       -23.54651747
+      ],
+      [
+       -46.6515419,
+       -23.54654098
+      ],
+      [
+       -46.6515803,
+       -23.54637722
+      ],
+      [
+       -46.65140488,
+       -23.54635371
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 5,
+    "nome": "Escola de Engenharia (EE)",
+    "homenageado": "Ed. William Alfred Waddel",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:06",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65164932,
+       -23.54661705
+      ],
+      [
+       -46.65161101,
+       -23.54678072
+      ],
+      [
+       -46.65178634,
+       -23.54680433
+      ],
+      [
+       -46.65182475,
+       -23.54664056
+      ],
+      [
+       -46.65164932,
+       -23.54661705
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 6,
+    "nome": "Escola de Engenharia (EE)",
+    "homenageado": "Ed. Henrique Pegado",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:07",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65185624,
+       -23.54655065
+      ],
+      [
+       -46.65181793,
+       -23.54671432
+      ],
+      [
+       -46.65199326,
+       -23.54673793
+      ],
+      [
+       -46.65203167,
+       -23.54657416
+      ],
+      [
+       -46.65185624,
+       -23.54655065
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 7,
+    "nome": "Edificação nº 07 (sem legenda no mapa)",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:09",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65274264,
+       -23.54625714
+      ],
+      [
+       -46.65240532,
+       -23.54621196
+      ],
+      [
+       -46.65233148,
+       -23.54652673
+      ],
+      [
+       -46.6526688,
+       -23.546572
+      ],
+      [
+       -46.65274264,
+       -23.54625714
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 9,
+    "nome": "Faculdade de Arquitetura e Urbanismo (FAU)",
+    "homenageado": "Ed. Cristiano Stockler das Neves",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "FAU"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:10",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65206035,
+       -23.54652609
+      ],
+      [
+       -46.65202195,
+       -23.54668976
+      ],
+      [
+       -46.65219737,
+       -23.54671327
+      ],
+      [
+       -46.65223568,
+       -23.5465496
+      ],
+      [
+       -46.65206035,
+       -23.54652609
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 10,
+    "nome": "Chamberlain",
+    "homenageado": "Ed. Rev. George Whitehill Chamberlain",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:11",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65270692,
+       -23.54642449
+      ],
+      [
+       -46.65267447,
+       -23.546563
+      ],
+      [
+       -46.65282282,
+       -23.54658291
+      ],
+      [
+       -46.65285527,
+       -23.5464444
+      ],
+      [
+       -46.65270692,
+       -23.54642449
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 11,
+    "nome": "Capela",
+    "homenageado": "Ed. José Manuel da Conceição",
+    "localizacao": "interna",
+    "categoriaUso": "religioso",
+    "unidadesOcupantes": [
+     "Capela"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:12",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65286679,
+       -23.54641024
+      ],
+      [
+       -46.65282839,
+       -23.54657391
+      ],
+      [
+       -46.65300381,
+       -23.54659742
+      ],
+      [
+       -46.65304222,
+       -23.54643375
+      ],
+      [
+       -46.65286679,
+       -23.54641024
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 12,
+    "nome": "Centro Mackenzie de Liberdade Econômica (CMLE)",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "CMLE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:13",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.6530487,
+       -23.54658403
+      ],
+      [
+       -46.65301039,
+       -23.54674771
+      ],
+      [
+       -46.65318572,
+       -23.54677122
+      ],
+      [
+       -46.65322413,
+       -23.54660754
+      ],
+      [
+       -46.6530487,
+       -23.54658403
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 13,
+    "nome": "Atendimento Financeiro ao Aluno",
+    "localizacao": "interna",
+    "categoriaUso": "administrativo",
+    "unidadesOcupantes": [
+     "Atendimento Financeiro ao Aluno"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:15",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65289875,
+       -23.54674898
+      ],
+      [
+       -46.65286034,
+       -23.54691266
+      ],
+      [
+       -46.65303577,
+       -23.54693617
+      ],
+      [
+       -46.65307418,
+       -23.54677249
+      ],
+      [
+       -46.65289875,
+       -23.54674898
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 15,
+    "nome": "Edificação nº 15 (sem legenda no mapa)",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:16",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65277791,
+       -23.54690812
+      ],
+      [
+       -46.6527396,
+       -23.54707179
+      ],
+      [
+       -46.65291503,
+       -23.5470953
+      ],
+      [
+       -46.65295334,
+       -23.54693163
+      ],
+      [
+       -46.65277791,
+       -23.54690812
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 16,
+    "nome": "Centro de Educação, Filosofia e Teologia (CEFT)",
+    "homenageado": "Ed. Márcia P. Brown",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "CEFT"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:17",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65269903,
+       -23.54672537
+      ],
+      [
+       -46.65266062,
+       -23.54688914
+      ],
+      [
+       -46.65283605,
+       -23.54691265
+      ],
+      [
+       -46.65287436,
+       -23.54674897
+      ],
+      [
+       -46.65269903,
+       -23.54672537
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 17,
+    "nome": "Colégio Presbiteriano Mackenzie",
+    "localizacao": "interna",
+    "categoriaUso": "educacao-basica",
+    "unidadesOcupantes": [
+     "Colégio Presbiteriano Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:18",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65307254,
+       -23.54685342
+      ],
+      [
+       -46.65303424,
+       -23.54701719
+      ],
+      [
+       -46.65320957,
+       -23.5470407
+      ],
+      [
+       -46.65324797,
+       -23.54687702
+      ],
+      [
+       -46.65307254,
+       -23.54685342
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 18,
+    "nome": "Colégio Presbiteriano Mackenzie",
+    "homenageado": "Ed. Erasmo Carvalho Braga",
+    "localizacao": "interna",
+    "categoriaUso": "educacao-basica",
+    "unidadesOcupantes": [
+     "Colégio Presbiteriano Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:19",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.6524241,
+       -23.54684442
+      ],
+      [
+       -46.65238569,
+       -23.5470081
+      ],
+      [
+       -46.65256112,
+       -23.54703161
+      ],
+      [
+       -46.65259953,
+       -23.54686793
+      ],
+      [
+       -46.6524241,
+       -23.54684442
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 19,
+    "nome": "Auditório Ruy Barbosa / Colégio Presbiteriano Mackenzie",
+    "homenageado": "Ed. Ashbel Green Simonton",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "Auditório Ruy Barbosa",
+     "Colégio Presbiteriano Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:20",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65206269,
+       -23.54706544
+      ],
+      [
+       -46.65202428,
+       -23.54722911
+      ],
+      [
+       -46.65219971,
+       -23.54725262
+      ],
+      [
+       -46.65223811,
+       -23.54708895
+      ],
+      [
+       -46.65206269,
+       -23.54706544
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 20,
+    "nome": "Ginásio de Esportes",
+    "homenageado": "Ed. Edward Horatio Weeden",
+    "localizacao": "interna",
+    "categoriaUso": "esportivo",
+    "unidadesOcupantes": [
+     "Ginásio de Esportes"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:23",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65133517,
+       -23.54674049
+      ],
+      [
+       -46.65129676,
+       -23.54690425
+      ],
+      [
+       -46.65147219,
+       -23.54692777
+      ],
+      [
+       -46.6515105,
+       -23.546764
+      ],
+      [
+       -46.65133517,
+       -23.54674049
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 23,
+    "nome": "Laboratórios da Faculdade de Arquitetura e Urbanismo (FAU)",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "FAU"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:24",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65151559,
+       -23.54692062
+      ],
+      [
+       -46.65147728,
+       -23.5470843
+      ],
+      [
+       -46.65165261,
+       -23.54710781
+      ],
+      [
+       -46.65169102,
+       -23.54694414
+      ],
+      [
+       -46.65151559,
+       -23.54692062
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 24,
+    "nome": "Escola de Engenharia (EE)",
+    "homenageado": "Ed. Benjamin Harris Hunnicutt",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:25",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65165011,
+       -23.54723733
+      ],
+      [
+       -46.6516118,
+       -23.54740109
+      ],
+      [
+       -46.65178714,
+       -23.54742461
+      ],
+      [
+       -46.65182554,
+       -23.54726093
+      ],
+      [
+       -46.65165011,
+       -23.54723733
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 25,
+    "nome": "Centro de Educação, Filosofia e Teologia (CEFT)",
+    "homenageado": "Ed. Esther de Figueiredo Ferraz",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "CEFT"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:28",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65181008,
+       -23.54735628
+      ],
+      [
+       -46.65177177,
+       -23.54751995
+      ],
+      [
+       -46.6519472,
+       -23.54754346
+      ],
+      [
+       -46.65198551,
+       -23.54737979
+      ],
+      [
+       -46.65181008,
+       -23.54735628
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 28,
+    "nome": "Laboratórios EE / Programas de Pós-Graduação CCBS e CCL",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "EE",
+     "CCBS",
+     "CCL"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:29",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.651764,
+       -23.5476423
+      ],
+      [
+       -46.65172559,
+       -23.54780598
+      ],
+      [
+       -46.65190102,
+       -23.54782958
+      ],
+      [
+       -46.65193943,
+       -23.54766581
+      ],
+      [
+       -46.651764,
+       -23.5476423
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 29,
+    "nome": "Quadras Poliesportivas",
+    "localizacao": "interna",
+    "categoriaUso": "esportivo",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:30",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65157592,
+       -23.54753919
+      ],
+      [
+       -46.65153761,
+       -23.54770286
+      ],
+      [
+       -46.65171294,
+       -23.54772637
+      ],
+      [
+       -46.65175135,
+       -23.5475627
+      ],
+      [
+       -46.65157592,
+       -23.54753919
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 30,
+    "nome": "MACKGRAPHE",
+    "homenageado": "Ed. Lawson Annesley",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "MACKGRAPHE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
    "id": "urn:upm:campus-hig:edificacao:31",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
      [
       [
-       -46.65201123,
-       -23.54712523
+       -46.65161898,
+       -23.54734033
       ],
       [
-       -46.65179185,
-       -23.54712756
+       -46.65134916,
+       -23.54730419
       ],
       [
-       -46.65179469,
-       -23.54735509
+       -46.65128277,
+       -23.54758745
       ],
       [
-       -46.65201407,
-       -23.54735276
+       -46.65155268,
+       -23.54762369
       ],
       [
-       -46.65201123,
-       -23.54712523
+       -46.65161898,
+       -23.54734033
       ]
      ]
     ]
@@ -50,30 +1281,353 @@
   },
   {
    "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:33",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65117076,
+       -23.54757573
+      ],
+      [
+       -46.65113235,
+       -23.5477394
+      ],
+      [
+       -46.65130778,
+       -23.54776291
+      ],
+      [
+       -46.65134609,
+       -23.54759924
+      ],
+      [
+       -46.65117076,
+       -23.54757573
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 33,
+    "nome": "Laboratórios da Escola de Engenharia (EE)",
+    "homenageado": "Ed. Rev. Mattathias Gomes dos Santos",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:34",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65114039,
+       -23.54777941
+      ],
+      [
+       -46.65110208,
+       -23.54794317
+      ],
+      [
+       -46.65127742,
+       -23.54796669
+      ],
+      [
+       -46.65131582,
+       -23.54780301
+      ],
+      [
+       -46.65114039,
+       -23.54777941
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 34,
+    "nome": "Edificação nº 34 (sem legenda no mapa)",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:35",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65105422,
+       -23.54796924
+      ],
+      [
+       -46.65101581,
+       -23.54813291
+      ],
+      [
+       -46.65119124,
+       -23.54815643
+      ],
+      [
+       -46.65122955,
+       -23.54799275
+      ],
+      [
+       -46.65105422,
+       -23.54796924
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 35,
+    "nome": "Achados e Perdidos / Almoxarifado / Serviço de Apoio / Segurança / SUINF",
+    "localizacao": "interna",
+    "categoriaUso": "administrativo",
+    "unidadesOcupantes": [
+     "Achados e Perdidos",
+     "Almoxarifado",
+     "Serviço de Apoio",
+     "Segurança",
+     "SUINF"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:37",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65097618,
+       -23.54763405
+      ],
+      [
+       -46.65093777,
+       -23.54779773
+      ],
+      [
+       -46.6511132,
+       -23.54782124
+      ],
+      [
+       -46.65115161,
+       -23.54765756
+      ],
+      [
+       -46.65097618,
+       -23.54763405
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 37,
+    "nome": "Laboratórios da Escola de Engenharia (EE)",
+    "localizacao": "interna",
+    "categoriaUso": "pesquisa",
+    "unidadesOcupantes": [
+     "EE"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:38",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.6507314,
+       -23.54759466
+      ],
+      [
+       -46.65069309,
+       -23.54775842
+      ],
+      [
+       -46.65086842,
+       -23.54778194
+      ],
+      [
+       -46.65090683,
+       -23.54761826
+      ],
+      [
+       -46.6507314,
+       -23.54759466
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 38,
+    "nome": "Centro de Ciências Biológicas e da Saúde (CCBS)",
+    "homenageado": "Ed. Rev. Amantino Adorno Vassão",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "CCBS"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:39",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65026486,
+       -23.54775945
+      ],
+      [
+       -46.6502324,
+       -23.54789795
+      ],
+      [
+       -46.65038085,
+       -23.54791787
+      ],
+      [
+       -46.65041331,
+       -23.54777927
+      ],
+      [
+       -46.65026486,
+       -23.54775945
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 39,
+    "nome": "Edificação nº 39 (sem legenda no mapa)",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:40",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65104245,
+       -23.54794489
+      ],
+      [
+       -46.65084014,
+       -23.54791778
+      ],
+      [
+       -46.65079587,
+       -23.54810662
+      ],
+      [
+       -46.65099819,
+       -23.54813382
+      ],
+      [
+       -46.65104245,
+       -23.54794489
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 40,
+    "nome": "Universidade Presbiteriana Mackenzie (UPM)",
+    "homenageado": "Ed. Antônio Bandeira Trajano",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "UPM"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
    "id": "urn:upm:campus-hig:edificacao:41",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
      [
       [
-       -46.65130551,
-       -23.54771427
+       -46.65057231,
+       -23.54794681
       ],
       [
-       -46.65105871,
-       -23.54771689
+       -46.65026875,
+       -23.54790606
       ],
       [
-       -46.65106155,
-       -23.54794442
+       -46.65020235,
+       -23.54818941
       ],
       [
-       -46.65130835,
-       -23.5479418
+       -46.65050601,
+       -23.54823007
       ],
       [
-       -46.65130551,
-       -23.54771427
+       -46.65057231,
+       -23.54794681
       ]
      ]
     ]
@@ -105,24 +1659,24 @@
        "coordinates": [
         [
          [
-          -46.65130551,
-          -23.54771427
+          -46.65057231,
+          -23.54794681
          ],
          [
-          -46.65105871,
-          -23.54771689
+          -46.65026875,
+          -23.54790606
          ],
          [
-          -46.65106155,
-          -23.54794442
+          -46.65020235,
+          -23.54818941
          ],
          [
-          -46.65130835,
-          -23.5479418
+          -46.65050601,
+          -23.54823007
          ],
          [
-          -46.65130551,
-          -23.54771427
+          -46.65057231,
+          -23.54794681
          ]
         ]
        ]
@@ -137,24 +1691,24 @@
        "coordinates": [
         [
          [
-          -46.65130551,
-          -23.54771427
+          -46.65057231,
+          -23.54794681
          ],
          [
-          -46.65105871,
-          -23.54771689
+          -46.65026875,
+          -23.54790606
          ],
          [
-          -46.65106155,
-          -23.54794442
+          -46.65020235,
+          -23.54818941
          ],
          [
-          -46.65130835,
-          -23.5479418
+          -46.65050601,
+          -23.54823007
          ],
          [
-          -46.65130551,
-          -23.54771427
+          -46.65057231,
+          -23.54794681
          ]
         ]
        ]
@@ -172,43 +1726,42 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:edificacao:09",
+   "id": "urn:upm:campus-hig:edificacao:43",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
      [
       [
-       -46.65268477,
-       -23.54615725
+       -46.65334111,
+       -23.54695442
       ],
       [
-       -46.65241055,
-       -23.54616016
+       -46.6533028,
+       -23.54711809
       ],
       [
-       -46.65241371,
-       -23.54641298
+       -46.65347823,
+       -23.54714169
       ],
       [
-       -46.65268793,
-       -23.54641006
+       -46.65351654,
+       -23.54697793
       ],
       [
-       -46.65268477,
-       -23.54615725
+       -46.65334111,
+       -23.54695442
       ]
      ]
     ]
    },
    "properties": {
     "tipo": "Edificacao",
-    "numeroMapa": 9,
-    "nome": "Faculdade de Arquitetura e Urbanismo (FAU)",
-    "homenageado": "Ed. Cristiano Stockler das Neves",
+    "numeroMapa": 43,
+    "nome": "Colégio Presbiteriano Mackenzie",
     "localizacao": "interna",
-    "categoriaUso": "ensino",
+    "categoriaUso": "educacao-basica",
     "unidadesOcupantes": [
-     "FAU"
+     "Colégio Presbiteriano Mackenzie"
     ],
     "situacao": "ativo",
     "metadados": {
@@ -219,44 +1772,651 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:edificacao:40",
+   "id": "urn:upm:campus-hig:edificacao:44",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
      [
       [
-       -46.65167508,
-       -23.54765977
+       -46.65302653,
+       -23.54716871
       ],
       [
-       -46.65151055,
-       -23.54766152
+       -46.65298813,
+       -23.54733247
       ],
       [
-       -46.65151244,
-       -23.54781321
+       -46.65316355,
+       -23.54735598
       ],
       [
-       -46.65167698,
-       -23.54781146
+       -46.65320196,
+       -23.54719231
       ],
       [
-       -46.65167508,
-       -23.54765977
+       -46.65302653,
+       -23.54716871
       ]
      ]
     ]
    },
    "properties": {
     "tipo": "Edificacao",
-    "numeroMapa": 40,
+    "numeroMapa": 44,
+    "nome": "Colégio Presbiteriano Mackenzie",
+    "homenageado": "Ed. Mary Annesley Chamberlain",
+    "localizacao": "interna",
+    "categoriaUso": "educacao-basica",
+    "unidadesOcupantes": [
+     "Colégio Presbiteriano Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:45",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65238728,
+       -23.54741742
+      ],
+      [
+       -46.65234888,
+       -23.54758118
+      ],
+      [
+       -46.65252431,
+       -23.5476047
+      ],
+      [
+       -46.65256262,
+       -23.54744093
+      ],
+      [
+       -46.65238728,
+       -23.54741742
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 45,
+    "nome": "Centro de Ciências Sociais e Aplicadas (CCSA)",
+    "homenageado": "Ed. Rev. Modesto Carvalhosa",
+    "localizacao": "interna",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "CCSA"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:46",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65285968,
+       -23.54764321
+      ],
+      [
+       -46.65282137,
+       -23.54780689
+      ],
+      [
+       -46.6529967,
+       -23.5478304
+      ],
+      [
+       -46.65303511,
+       -23.54766672
+      ],
+      [
+       -46.65285968,
+       -23.54764321
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 46,
+    "nome": "Colégio Presbiteriano Mackenzie",
+    "homenageado": "Ed. Mary Annesley Chamberlain",
+    "localizacao": "interna",
+    "categoriaUso": "educacao-basica",
+    "unidadesOcupantes": [
+     "Colégio Presbiteriano Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:48",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65257643,
+       -23.5480208
+      ],
+      [
+       -46.65253802,
+       -23.54818447
+      ],
+      [
+       -46.65271345,
+       -23.54820807
+      ],
+      [
+       -46.65275176,
+       -23.54804431
+      ],
+      [
+       -46.65257643,
+       -23.5480208
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 48,
+    "nome": "Colégio Presbiteriano Mackenzie / UPM / IPM / Incubadora de Empresas Mackenzie",
+    "localizacao": "interna",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "Colégio Presbiteriano Mackenzie",
+     "UPM",
+     "IPM",
+     "Incubadora de Empresas Mackenzie"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:49",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65248214,
+       -23.54827446
+      ],
+      [
+       -46.65244383,
+       -23.54843814
+      ],
+      [
+       -46.65261926,
+       -23.54846165
+      ],
+      [
+       -46.65265757,
+       -23.54829798
+      ],
+      [
+       -46.65248214,
+       -23.54827446
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 49,
     "nome": "Universidade Presbiteriana Mackenzie (UPM)",
-    "homenageado": "Ed. Antônio Bandeira Trajano",
+    "homenageado": "Ed. Clara Schurig e Ed. José Carlos Rodrigues",
     "localizacao": "interna",
     "categoriaUso": "ensino",
     "unidadesOcupantes": [
      "UPM"
     ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:50",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.6518757,
+       -23.54826447
+      ],
+      [
+       -46.65183729,
+       -23.54842824
+      ],
+      [
+       -46.65201272,
+       -23.54845175
+      ],
+      [
+       -46.65205103,
+       -23.54828799
+      ],
+      [
+       -46.6518757,
+       -23.54826447
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 50,
+    "nome": "Chancelaria / CHCM / Instituto Presbiteriano Mackenzie (IPM)",
+    "localizacao": "interna",
+    "categoriaUso": "administrativo",
+    "unidadesOcupantes": [
+     "Chancelaria",
+     "CHCM",
+     "IPM"
+    ],
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-consolacao-847",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.64946064,
+       -23.54828144
+      ],
+      [
+       -46.64942223,
+       -23.54844511
+      ],
+      [
+       -46.64959766,
+       -23.54846872
+      ],
+      [
+       -46.64963607,
+       -23.54830495
+      ],
+      [
+       -46.64946064,
+       -23.54828144
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 847,
+    "nome": "Pós-Graduação Lato Sensu",
+    "localizacao": "externa",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "Pós-Graduação Lato Sensu"
+    ],
+    "endereco": {
+     "logradouro": "Rua da Consolação",
+     "numero": "847",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-consolacao-993",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65067971,
+       -23.54861707
+      ],
+      [
+       -46.6506413,
+       -23.54878084
+      ],
+      [
+       -46.65081674,
+       -23.54880435
+      ],
+      [
+       -46.65085514,
+       -23.54864067
+      ],
+      [
+       -46.65067971,
+       -23.54861707
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 993,
+    "nome": "Juizado Especial Cível",
+    "localizacao": "externa",
+    "categoriaUso": "administrativo",
+    "unidadesOcupantes": [
+     "Juizado Especial Cível"
+    ],
+    "endereco": {
+     "logradouro": "Rua da Consolação",
+     "numero": "993",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-major-sertorio-691",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65093983,
+       -23.54568083
+      ],
+      [
+       -46.65090142,
+       -23.5458446
+      ],
+      [
+       -46.65107685,
+       -23.54586811
+      ],
+      [
+       -46.65111516,
+       -23.54570444
+      ],
+      [
+       -46.65093983,
+       -23.54568083
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 691,
+    "nome": "Liga Atlética Mackenzie / Atléticas",
+    "localizacao": "externa",
+    "categoriaUso": "esportivo",
+    "unidadesOcupantes": [
+     "Liga Atlética Mackenzie"
+    ],
+    "endereco": {
+     "logradouro": "Rua Major Sertório",
+     "numero": "691",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-major-sertorio-733",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.6511738,
+       -23.54564729
+      ],
+      [
+       -46.6511354,
+       -23.54581105
+      ],
+      [
+       -46.65131082,
+       -23.54583456
+      ],
+      [
+       -46.65134923,
+       -23.54567089
+      ],
+      [
+       -46.6511738,
+       -23.54564729
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 733,
+    "nome": "Empresa Júnior Mackenzie Consultoria",
+    "localizacao": "externa",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "Empresa Júnior Mackenzie Consultoria"
+    ],
+    "endereco": {
+     "logradouro": "Rua Major Sertório",
+     "numero": "733",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-major-sertorio-745",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65135629,
+       -23.54565555
+      ],
+      [
+       -46.65133555,
+       -23.54574373
+      ],
+      [
+       -46.65143003,
+       -23.54575636
+      ],
+      [
+       -46.65145067,
+       -23.54566819
+      ],
+      [
+       -46.65135629,
+       -23.54565555
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 745,
+    "nome": "Empresa Júnior Engenharia Mackenzie",
+    "localizacao": "externa",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "Empresa Júnior Engenharia Mackenzie"
+    ],
+    "endereco": {
+     "logradouro": "Rua Major Sertório",
+     "numero": "745",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-maria-antonia-117",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.64988114,
+       -23.54762996
+      ],
+      [
+       -46.64984283,
+       -23.54779372
+      ],
+      [
+       -46.65001826,
+       -23.54781724
+      ],
+      [
+       -46.65005657,
+       -23.54765356
+      ],
+      [
+       -46.64988114,
+       -23.54762996
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 117,
+    "nome": "Graduação / Pós-Graduação",
+    "homenageado": "Ed. Baronesa Maria Antônia da Silva Ramos",
+    "localizacao": "externa",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "Graduação",
+     "Pós-Graduação"
+    ],
+    "endereco": {
+     "logradouro": "Rua Maria Antônia",
+     "numero": "117",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-maria-antonia-139",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65019952,
+       -23.54729607
+      ],
+      [
+       -46.65016111,
+       -23.54745975
+      ],
+      [
+       -46.65033654,
+       -23.54748326
+      ],
+      [
+       -46.65037485,
+       -23.54731959
+      ],
+      [
+       -46.65019952,
+       -23.54729607
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 139,
+    "nome": "CLEM / PPI / Lab. FAU / Lab. Matemática / Lab. HP / CIEE / Administrativo",
+    "localizacao": "externa",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "CLEM",
+     "PPI",
+     "FAU",
+     "CIEE"
+    ],
+    "endereco": {
+     "logradouro": "Rua Maria Antônia",
+     "numero": "139",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
     "situacao": "ativo",
     "metadados": {
      "versao": 1,
@@ -272,24 +2432,24 @@
     "coordinates": [
      [
       [
-       -46.65172136,
-       -23.54587671
+       -46.65164684,
+       -23.54573672
       ],
       [
-       -46.65157054,
-       -23.54587831
+       -46.65146131,
+       -23.54571187
       ],
       [
-       -46.65157228,
-       -23.54601736
+       -46.65142077,
+       -23.54588505
       ],
       [
-       -46.6517231,
-       -23.54601576
+       -46.6516063,
+       -23.5459099
       ],
       [
-       -46.65172136,
-       -23.54587671
+       -46.65164684,
+       -23.54573672
       ]
      ]
     ]
@@ -327,24 +2487,24 @@
     "coordinates": [
      [
       [
-       -46.64973675,
-       -23.54727579
+       -46.64878246,
+       -23.54712219
       ],
       [
-       -46.64948994,
-       -23.54727841
+       -46.64847889,
+       -23.54708143
       ],
       [
-       -46.64949215,
-       -23.54745538
+       -46.64842728,
+       -23.54730178
       ],
       [
-       -46.64973896,
-       -23.54745276
+       -46.64873085,
+       -23.54734254
       ],
       [
-       -46.64973675,
-       -23.54727579
+       -46.64878246,
+       -23.54712219
       ]
      ]
     ]
@@ -374,25 +2534,51 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:via:rua-da-consolacao",
+   "id": "urn:upm:campus-hig:edificacao:ext-maria-borba-44",
    "geometry": {
-    "type": "LineString",
+    "type": "Polygon",
     "coordinates": [
      [
-      -46.65306734,
-      -23.54823917
-     ],
-     [
-      -46.65023903,
-      -23.54796579
+      [
+       -46.64887666,
+       -23.54715099
+      ],
+      [
+       -46.64883825,
+       -23.54731476
+      ],
+      [
+       -46.64901367,
+       -23.54733827
+      ],
+      [
+       -46.64905199,
+       -23.54717451
+      ],
+      [
+       -46.64887666,
+       -23.54715099
+      ]
      ]
     ]
    },
    "properties": {
-    "tipo": "Via",
-    "nome": "Rua da Consolação",
-    "classe": "publica",
-    "revestimento": "asfalto",
+    "tipo": "Edificacao",
+    "numeroMapa": 44,
+    "nome": "Centro Presbiteriano de Pós-Graduação Andrew Jumper",
+    "homenageado": "Ed. Miguel Torres",
+    "localizacao": "externa",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "Centro Presbiteriano de Pós-Graduação Andrew Jumper"
+    ],
+    "endereco": {
+     "logradouro": "Rua Maria Borba",
+     "numero": "44",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
     "metadados": {
      "versao": 1,
      "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
@@ -401,25 +2587,51 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:via:rua-itambe",
+   "id": "urn:upm:campus-hig:edificacao:ext-piaui-143",
    "geometry": {
-    "type": "LineString",
+    "type": "Polygon",
     "coordinates": [
      [
-      -46.65355395,
-      -23.54657785
-     ],
-     [
-      -46.65222536,
-      -23.54560587
+      [
+       -46.65318301,
+       -23.54795601
+      ],
+      [
+       -46.6531447,
+       -23.54811978
+      ],
+      [
+       -46.65332003,
+       -23.54814329
+      ],
+      [
+       -46.65335844,
+       -23.54797961
+      ],
+      [
+       -46.65318301,
+       -23.54795601
+      ]
      ]
     ]
    },
    "properties": {
-    "tipo": "Via",
-    "nome": "Rua Itambé",
-    "classe": "publica",
-    "revestimento": "asfalto",
+    "tipo": "Edificacao",
+    "numeroMapa": 143,
+    "nome": "Centro de Comunicação e Letras (CCL)",
+    "homenageado": "Ed. Rev. Wilson de Souza Lopes",
+    "localizacao": "externa",
+    "categoriaUso": "ensino",
+    "unidadesOcupantes": [
+     "CCL"
+    ],
+    "endereco": {
+     "logradouro": "Rua Piauí",
+     "numero": "143",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
     "metadados": {
      "versao": 1,
      "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
@@ -428,25 +2640,145 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:poi:portaria-07",
+   "id": "urn:upm:campus-hig:edificacao:ext-piaui-181",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65336715,
+       -23.54770473
+      ],
+      [
+       -46.65332874,
+       -23.5478685
+      ],
+      [
+       -46.65350417,
+       -23.54789201
+      ],
+      [
+       -46.65354258,
+       -23.54772824
+      ],
+      [
+       -46.65336715,
+       -23.54770473
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 181,
+    "nome": "Clínicas — CCBS",
+    "homenageado": "Ed. Luiz Carlos Salomão",
+    "localizacao": "externa",
+    "categoriaUso": "misto",
+    "unidadesOcupantes": [
+     "CCBS"
+    ],
+    "endereco": {
+     "logradouro": "Rua Piauí",
+     "numero": "181",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:edificacao:ext-piaui-85",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -46.65309672,
+       -23.54832437
+      ],
+      [
+       -46.65305831,
+       -23.54848814
+      ],
+      [
+       -46.65323374,
+       -23.54851165
+      ],
+      [
+       -46.65327215,
+       -23.54834788
+      ],
+      [
+       -46.65309672,
+       -23.54832437
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Edificacao",
+    "numeroMapa": 85,
+    "nome": "Diretórios",
+    "localizacao": "externa",
+    "categoriaUso": "administrativo",
+    "unidadesOcupantes": [
+     "Diretórios"
+    ],
+    "endereco": {
+     "logradouro": "Rua Piauí",
+     "numero": "85",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "situacao": "ativo",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:achados-e-perdidos",
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -46.65132821,
-     -23.54799469
+     -46.65108893,
+     -23.54805827
     ]
    },
    "properties": {
     "tipo": "PontoDeInteresse",
-    "nome": "Portaria 07",
-    "categoria": "portaria",
-    "numeroPortaria": 7,
-    "endereco": {
-     "logradouro": "Rua da Consolação",
-     "numero": "930",
-     "municipio": "São Paulo",
-     "uf": "SP"
-    },
+    "nome": "Achados e Perdidos",
+    "categoria": "achados-e-perdidos",
+    "edificacaoRef": "urn:upm:campus-hig:edificacao:35",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:auditorio-ruy-barbosa",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65249266,
+     -23.54693797
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Auditório Ruy Barbosa",
+    "categoria": "auditorio",
+    "edificacaoRef": "urn:upm:campus-hig:edificacao:19",
     "metadados": {
      "versao": 1,
      "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
@@ -459,8 +2791,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -46.65338345,
-     -23.54654174
+     -46.65348166,
+     -23.54685964
     ]
    },
    "properties": {
@@ -482,19 +2814,25 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:poi:achados-e-perdidos",
+   "id": "urn:upm:campus-hig:poi:portaria-02",
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -46.65173371,
-     -23.54774259
+     -46.6531409,
+     -23.54649203
     ]
    },
    "properties": {
     "tipo": "PontoDeInteresse",
-    "nome": "Achados e Perdidos",
-    "categoria": "achados-e-perdidos",
-    "edificacaoRef": "urn:upm:campus-hig:edificacao:35",
+    "nome": "Portaria 02",
+    "categoria": "portaria",
+    "numeroPortaria": 2,
+    "endereco": {
+     "logradouro": "Rua Itambé",
+     "numero": "143",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
     "metadados": {
      "versao": 1,
      "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
@@ -503,38 +2841,350 @@
   },
   {
    "type": "Feature",
-   "id": "urn:upm:campus-hig:area-verde:bosque-norte",
+   "id": "urn:upm:campus-hig:poi:portaria-03",
    "geometry": {
-    "type": "Polygon",
+    "type": "Point",
+    "coordinates": [
+     -46.65124904,
+     -23.54627562
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Portaria 03",
+    "categoria": "portaria",
+    "numeroPortaria": 3,
+    "endereco": {
+     "logradouro": "Rua Maria Antônia",
+     "numero": "307",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:portaria-04",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65248489,
+     -23.5457838
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Portaria 04",
+    "categoria": "portaria",
+    "numeroPortaria": 4,
+    "endereco": {
+     "logradouro": "Rua Itambé",
+     "numero": "45",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:portaria-05",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65324257,
+     -23.54756537
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Portaria 05",
+    "categoria": "portaria",
+    "numeroPortaria": 5,
+    "endereco": {
+     "logradouro": "Rua Piauí",
+     "numero": "192",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:portaria-06",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65298882,
+     -23.54800675
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Portaria 06",
+    "categoria": "portaria",
+    "numeroPortaria": 6,
+    "endereco": {
+     "logradouro": "Rua Piauí",
+     "numero": "130",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:portaria-07",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65051413,
+     -23.54829943
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Portaria 07",
+    "categoria": "portaria",
+    "numeroPortaria": 7,
+    "endereco": {
+     "logradouro": "Rua da Consolação",
+     "numero": "930",
+     "municipio": "São Paulo",
+     "uf": "SP"
+    },
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:poi:quadras-esportivas-52",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65224016,
+     -23.54806013
+    ]
+   },
+   "properties": {
+    "tipo": "PontoDeInteresse",
+    "nome": "Quadras Esportivas",
+    "categoria": "quadra-esportiva",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-cesario-mota-jr",
+   "geometry": {
+    "type": "LineString",
     "coordinates": [
      [
-      [
-       -46.65243513,
-       -23.54593234
-      ],
-      [
-       -46.65221575,
-       -23.54593467
-      ],
-      [
-       -46.65221828,
-       -23.54613692
-      ],
-      [
-       -46.65243766,
-       -23.54613459
-      ],
-      [
-       -46.65243513,
-       -23.54593234
-      ]
+      -46.64909237,
+      -23.54683906
+     ],
+     [
+      -46.6490123,
+      -23.54799722
      ]
     ]
    },
    "properties": {
-    "tipo": "AreaVerde",
-    "nome": "Bosque do setor norte",
-    "cobertura": "arborea",
+    "tipo": "Via",
+    "nome": "Rua Dr. Cesário Mota Jr.",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-da-consolacao",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.6525726,
+      -23.54891321
+     ],
+     [
+      -46.64918676,
+      -23.54806933
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua da Consolação",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-itambe",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.65367968,
+      -23.54693492
+     ],
+     [
+      -46.6523483,
+      -23.54548988
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua Itambé",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-major-sertorio",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.65189351,
+      -23.54557499
+     ],
+     [
+      -46.65061277,
+      -23.54569541
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua Major Sertório",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-maria-antonia",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.65225519,
+      -23.54551642
+     ],
+     [
+      -46.65115251,
+      -23.54628739
+     ],
+     [
+      -46.65047529,
+      -23.54702459
+     ],
+     [
+      -46.64923893,
+      -23.54799518
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua Maria Antônia",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-maria-borba",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.64907978,
+      -23.54748675
+     ],
+     [
+      -46.64822115,
+      -23.54729042
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua Maria Borba",
+    "classe": "publica",
+    "revestimento": "asfalto",
+    "metadados": {
+     "versao": 1,
+     "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "urn:upm:campus-hig:via:rua-piaui",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -46.65364077,
+      -23.54702708
+     ],
+     [
+      -46.65258367,
+      -23.54886604
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "Via",
+    "nome": "Rua Piauí",
+    "classe": "publica",
+    "revestimento": "asfalto",
     "metadados": {
      "versao": 1,
      "fonte": "Mapa Campus Higienópolis 2024 (geometria esquemática)"

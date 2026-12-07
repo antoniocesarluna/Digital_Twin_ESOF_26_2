@@ -28,7 +28,7 @@ return [
     ],
     'timeout' => (float) env_or('HTTP_TIMEOUT', '6'),
     'map' => [
-        'center' => [-23.5475, -46.6520],
+        'center' => [-23.5473, -46.6517],
         'zoom'   => 17,
     ],
     'types' => [

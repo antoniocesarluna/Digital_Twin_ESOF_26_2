@@ -67,7 +67,7 @@ Variáveis de ambiente (valores padrão entre parênteses): `G1_URL` (`http://lo
 `G4_TOKEN` (`token-leitor`), `HTTP_TIMEOUT` (`6`).
 
 Se o G4 estiver fora do ar, a tela mostra os dados de exemplo de `src/fallback.geojson`
-(gerado da fixture do G1, já em WGS 84) e avisa no painel. Se o G1 estiver fora, os vocabulários
+(gerado do campus completo do G1, já em WGS 84) e avisa no painel. Se o G1 estiver fora, os vocabulários
 são lidos de `schemas/vocab/`.
 
 ## Rodar tudo com Docker
@@ -90,8 +90,10 @@ npm install               # Bootstrap, Leaflet... copiados para public/lib/
 # serviços Python (em outros terminais; veja a seção 4.2 da documentação)
 pip install -r requirements-g3.txt -r requirements-g4.txt
 python -m campus_domain.servico --porta 8001
+INGESTAO_MODELO=examples/valid/modelo-campus-completo.json \
 INGESTAO_TOKENS='{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}' \
   python -m uvicorn campus_ingestao.api:criar_app --factory --port 8003
+CATALOGO_MODELO=examples/valid/modelo-campus-completo.json \
 CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}' \
   python -m uvicorn campus_catalog.api:criar_app --factory --port 8004
 
@@ -99,7 +101,9 @@ CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}' \
 php -S localhost:8080 -t public public/index.php
 ```
 
-> O mapa usa tiles do OpenStreetMap (padrão), CARTO ou Esri, sem chave de API; precisa de internet.
+> O mapa usa imagem de satélite da Esri (padrão), CARTO ou OpenStreetMap, sem chave de API; precisa de internet.
+> `INGESTAO_MODELO` e `CATALOGO_MODELO` carregam o campus completo do G1 (53 edificações, 10 pontos de interesse,
+> 7 vias e 3 áreas verdes); sem elas, G3 e G4 usam a fixture reduzida de 12 objetos, como nos testes.
 
 ## Como usar
 

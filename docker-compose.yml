@@ -84,6 +84,7 @@ services:
       dockerfile: Dockerfile.g3
     environment:
       INGESTAO_TOKENS: '{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}'
+      INGESTAO_MODELO: examples/valid/modelo-campus-completo.json   # campus completo do G1 (73 objetos)
       INGESTAO_ORIGENS: http://localhost:8080
     volumes:
       - g3-ingestao-data:/data
@@ -115,6 +116,7 @@ services:
       uvicorn campus_catalog.api:criar_app --factory --host 0.0.0.0 --port 8004"
     environment:
       CATALOGO_TOKENS: '{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}'
+      CATALOGO_MODELO: examples/valid/modelo-campus-completo.json   # campus completo do G1 (73 objetos)
       CATALOGO_ORIGENS: http://localhost:8080
     volumes:
       - ./requirements.txt:/app/requirements.txt:ro

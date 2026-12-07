@@ -76,15 +76,17 @@
   // ---------- Mapa ----------
   const map = L.map('map').setView(CFG.map.center, CFG.map.zoom);
   // Mapas-base sem chave de API. O primeiro é o padrão; o controle no canto troca entre eles.
+  // O OpenStreetMap fica por último: seus servidores devolvem a imagem "Access blocked" para alguns
+  // domínios (como o do Codespaces) e esse bloqueio não dispara a troca automática por erro.
   const bases = {
-    'Ruas (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; Colaboradores do OpenStreetMap | PPGCA Mackenzie', maxZoom: 19,
+    'Satélite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri | PPGCA Mackenzie', maxZoom: 19,
     }),
     'Claro (CARTO)': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO | PPGCA Mackenzie', maxZoom: 20,
     }),
-    'Satélite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri | PPGCA Mackenzie', maxZoom: 19,
+    'Ruas (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; Colaboradores do OpenStreetMap | PPGCA Mackenzie', maxZoom: 19,
     }),
   };
   const baseNames = Object.keys(bases);
