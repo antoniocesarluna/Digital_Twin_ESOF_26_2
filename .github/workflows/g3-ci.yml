@@ -1,0 +1,55 @@
+name: g3-ingestao
+on:
+  pull_request:
+    paths: &caminhos
+      - 'campus_ingestao/**'
+      - 'tests_g3/**'
+      - 'openapi/ingestao.openapi.yaml'
+      - 'requirements*.txt'
+      - 'docker-compose.yml'
+      - 'Dockerfile.g3'
+      - 'campus_armazenamento.py'
+      - 'campus_domain/**'
+      - 'schemas/**'
+      - 'examples/valid/**'
+      - '.github/workflows/g3-ci.yml'
+  push:
+    branches: [main]
+    paths: *caminhos
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    services:
+      rabbitmq:
+        image: rabbitmq:4
+        env:
+          RABBITMQ_DEFAULT_USER: campus
+          RABBITMQ_DEFAULT_PASS: campus-teste
+        ports: ['5672:5672']
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      G3_AMQP_URL_TESTE: amqp://campus:campus-teste@localhost:5672/%2F
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-g3.txt ruff
+      - name: Lint e contrato OpenAPI
+        run: |
+          ruff check campus_ingestao tests_g3
+          python -m openapi_spec_validator openapi/ingestao.openapi.yaml
+      - name: Testes da API, domínio e publicação no RabbitMQ
+        run: python -m pytest -q tests_g3 --cov=campus_ingestao
+      - name: Mock Prism responde pelo Compose unificado
+        run: |
+          docker compose up -d g3-mock
+          curl --retry 15 --retry-connrefused --retry-delay 1 --max-time 5 -fsS \
+            -H 'Authorization: Bearer demo' \
+            -H 'Prefer: example=pendente' \
+            'http://localhost:4011/v1/submissoes/5523998e-d9eb-4afd-9422-f863c2abfc96' \
+            | python -c 'import json, sys; assert json.load(sys.stdin)["estado"] == "PENDENTE"'

@@ -18,7 +18,8 @@ DSN = os.getenv("G2_DSN_TESTE")
 pytestmark = pytest.mark.skipif(not DSN, reason="defina G2_DSN_TESTE com um 3DCityDB v5 (SRID 31983)")
 
 RAIZ = Path(__file__).resolve().parents[1]
-CADASTRO = yaml.safe_load((RAIZ / "openapi/ingestao.openapi.yaml").read_text("utf-8"))["components"]["examples"]["CadastroPonto"]["value"]
+EXEMPLOS = yaml.safe_load((RAIZ / "openapi/ingestao.openapi.yaml").read_text("utf-8"))["components"]["examples"]
+CADASTRO = EXEMPLOS["CadastroPonto"]["value"]
 AUTOR = {"Authorization": "Bearer token-autor"}
 REVISOR = {"Authorization": "Bearer token-revisor", "If-Match": '"1"'}
 LEITOR = {"Authorization": "Bearer token-leitor"}
@@ -86,3 +87,26 @@ def test_g2_fora_do_ar_e_503_no_g4(monkeypatch):
     monkeypatch.setenv("G2_DSN", "postgresql://citydb:citydb@127.0.0.1:1/citydb")
     g4 = TestClient(criar_app(identidades={"token-leitor": {"usuario": "leitor", "perfil": "autor"}}, origens=[]))
     assert g4.get("/v1/objetos", headers=LEITOR).json()["codigo"] == "DEPENDENCIA_INDISPONIVEL"
+
+
+@pytest.mark.parametrize(("exemplo", "tipo", "geometria"), [
+    ("CadastroVia", "Via", "LineString"),
+    ("CadastroAreaVerde", "AreaVerde", "Polygon"),
+])
+def test_novos_tipos_aprovados_no_g3_sao_consultados_no_citydb(servicos, exemplo, tipo, geometria):
+    g3, g4 = servicos
+    envio = g3.post(
+        "/v1/submissoes", json=copy.deepcopy(EXEMPLOS[exemplo]["value"]), headers=AUTOR | {"Idempotency-Key": exemplo}
+    )
+    assert envio.status_code == 201, envio.text
+    objeto_id = envio.json()["objetoId"]
+    assert g4.get(f"/v1/objetos/{objeto_id}", headers=LEITOR).status_code == 404
+    aprovacao = g3.post(f"/v1/submissoes/{envio.json()['id']}/aprovar", headers=REVISOR)
+    assert aprovacao.status_code == 200, aprovacao.text
+    consulta = g4.get(f"/v1/objetos/{objeto_id}", headers=LEITOR)
+    assert consulta.status_code == 200, consulta.text
+    assert consulta.json()["properties"]["tipo"] == tipo
+    assert consulta.json()["geometry"]["type"] == geometria
+    historico = g4.get(f"/v1/objetos/{objeto_id}/versoes", headers=LEITOR)
+    assert historico.status_code == 200
+    assert [v["versao"] for v in historico.json()["versoes"]] == [1]

@@ -103,6 +103,38 @@ services:
     ports:
       - "4011:4010"          # interna 4010, externa 4011 para não colidir com g1-mock
 
+  g3-rabbitmq:
+    image: rabbitmq:4
+    hostname: g3-rabbitmq
+    profiles: [eventos]
+    environment:
+      RABBITMQ_DEFAULT_USER: campus
+      RABBITMQ_DEFAULT_PASS: campus-local
+    volumes:
+      - g3-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  g3-publicador:
+    build:
+      context: .
+      dockerfile: Dockerfile.g3
+    profiles: [eventos]
+    command: ["python", "-m", "campus_ingestao.publicador"]
+    environment:
+      INGESTAO_AMQP_URL: amqp://campus:campus-local@g3-rabbitmq:5672/%2F
+      INGESTAO_AMQP_FILA: campus.demonstracao
+    volumes:
+      - g3-ingestao-data:/data
+    depends_on:
+      g3-ingestao:
+        condition: service_started
+      g3-rabbitmq:
+        condition: service_healthy
+
   # ---------------------------------------------------------------- G4 — Catalog & Search
   g4-mock:                   # mock (RNF10)
     image: stoplight/prism:5
@@ -139,3 +171,4 @@ services:
 volumes:
   g2-citydb-data:
   g3-ingestao-data:
+  g3-rabbitmq-data:

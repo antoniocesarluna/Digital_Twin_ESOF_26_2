@@ -1,3 +1,5 @@
+import base64
+import binascii
 import json
 import math
 import os
@@ -13,13 +15,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
+from psycopg import OperationalError
 
+from .conversao import LIMITE_VETORIAL, converter_vetorial
 from .repositorio import RepositorioSQLite
 from .servico import ErroIngestao, Identidade, ServicoIngestao
 
 _RAIZ = Path(__file__).resolve().parents[1]
 _ROTA = "/v1/submissoes"
+_ROTA_CONVERSAO = "/v1/arquivos/converter"
 _CABECALHO_CHAVE = "Idempotency-Key"
+_LIMITE_BASE64 = 4 * ((LIMITE_VETORIAL + 2) // 3)
 
 
 def _requisicao_invalida(mensagem):
@@ -33,17 +39,39 @@ def _numero_finito(valor):
     return numero
 
 
-async def _ler_json(request: Request):
+def _exigir_json(request: Request):
     tipo = request.headers.get("Content-Type", "").partition(";")[0].strip().lower()
     if tipo != "application/json":
         raise _requisicao_invalida("Envie o corpo em application/json.")
+
+
+def _decodificar_json(corpo: bytes | bytearray):
     try:
-        dados = json.loads((await request.body()).decode("utf-8"), parse_float=_numero_finito, parse_constant=_numero_finito)
+        dados = json.loads(corpo.decode("utf-8"), parse_float=_numero_finito, parse_constant=_numero_finito)
         # Impede que uma string impossível de serializar seja gravada antes da resposta.
         json.dumps(dados, ensure_ascii=False).encode("utf-8")
         return dados
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise _requisicao_invalida("O corpo não contém JSON válido.") from exc
+
+
+async def _ler_json(request: Request):
+    _exigir_json(request)
+    return _decodificar_json(await request.body())
+
+
+def _arquivo_muito_grande():
+    return ErroIngestao(413, "ARQUIVO_MUITO_GRANDE", "O arquivo vetorial pode ter até 1 MiB.")
+
+
+async def _ler_json_vetorial(request: Request):
+    _exigir_json(request)
+    corpo = bytearray()
+    async for parte in request.stream():
+        if len(corpo) + len(parte) > _LIMITE_BASE64 + 4096:
+            raise _arquivo_muito_grande()
+        corpo.extend(parte)
+    return _decodificar_json(corpo)
 
 
 def _id_submissao(id):
@@ -81,8 +109,10 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
     operacoes = contrato["paths"]
     schema_envio = operacoes[_ROTA]["post"]["requestBody"]["content"]["application/json"]["schema"]
     schema_rejeicao = operacoes[_ROTA + "/{id}/rejeitar"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+    schema_conversao = operacoes[_ROTA_CONVERSAO]["post"]["requestBody"]["content"]["application/json"]["schema"]
     validador_envio = Draft202012Validator({"components": componentes, **schema_envio})
     validador_rejeicao = Draft202012Validator(schema_rejeicao)
+    validador_conversao = Draft202012Validator(schema_conversao)
     arquivo_modelo = os.getenv("INGESTAO_MODELO", "examples/valid/modelo-campus-higienopolis.json")
     modelo = json.loads((_RAIZ / arquivo_modelo).read_text(encoding="utf-8"))
     servico = ServicoIngestao(RepositorioSQLite(caminho_db or os.getenv("INGESTAO_DB", ".ingestao/campus.sqlite3"), modelo))
@@ -165,7 +195,11 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
     def aprovar(
         id: str, identidade: Annotated[Identidade, Depends(revisar)], revisao: Annotated[int, Depends(ler_revisao)],
     ):
-        return _responder(servico.decidir(identidade, _id_submissao(id), revisao))
+        try:
+            corpo = servico.decidir(identidade, _id_submissao(id), revisao)
+        except OperationalError as exc:
+            raise ErroIngestao(503, "DEPENDENCIA_INDISPONIVEL", "O CityDB está indisponível. Tente aprovar novamente.") from exc
+        return _responder(corpo)
 
     @app.post(_ROTA + "/{id}/rejeitar")
     def rejeitar(
@@ -175,5 +209,27 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
         if not validador_rejeicao.is_valid(pedido):
             raise _requisicao_invalida("Informe a justificativa da rejeição.")
         return _responder(servico.decidir(identidade, _id_submissao(id), revisao, pedido["justificativa"]))
+
+    @app.post(_ROTA_CONVERSAO)
+    def converter(
+        _identidade: Annotated[Identidade, Depends(autenticar)],
+        pedido: Annotated[object, Depends(_ler_json_vetorial)],
+    ):
+        conteudo = pedido.get("conteudoBase64") if isinstance(pedido, dict) else None
+        if isinstance(conteudo, str) and len(conteudo) > _LIMITE_BASE64:
+            raise _arquivo_muito_grande()
+        if not validador_conversao.is_valid(pedido):
+            raise ErroIngestao(422, "ARQUIVO_VETORIAL_INVALIDO", "Informe o formato, o arquivo em Base64 e o CRS de origem para DXF.")
+        try:
+            arquivo = base64.b64decode(conteudo, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ErroIngestao(422, "ARQUIVO_VETORIAL_INVALIDO", "O conteúdo do arquivo deve estar em Base64 válido.") from exc
+        if len(arquivo) > LIMITE_VETORIAL:
+            raise _arquivo_muito_grande()
+        try:
+            geometria = converter_vetorial(arquivo, pedido["formato"], pedido.get("crsOrigem"))
+        except ValueError as exc:
+            raise ErroIngestao(422, "ARQUIVO_VETORIAL_INVALIDO", str(exc)) from exc
+        return JSONResponse({"type": "Feature", "geometry": geometria, "properties": {}}, media_type="application/geo+json")
 
     return app

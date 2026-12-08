@@ -11,6 +11,13 @@ from campus_domain import chave_de_roteamento, criar_evento, de_geojson, validar
 
 from .repositorio import RepositorioSQLite, agora
 
+_TIPOS_IRI = {
+    "Edificacao": "edificacao",
+    "PontoDeInteresse": "poi",
+    "Via": "via",
+    "AreaVerde": "area-verde",
+}
+
 
 class ErroIngestao(Exception):
     def __init__(self, status, codigo, mensagem, **campos):
@@ -51,6 +58,12 @@ def converter_proposta(feature: dict, objeto_id: str) -> dict:
             detalhes=[{"codigo": codigo, "local": "/feature", "mensagem": "Confira geometria e coordenadas."}],
         ) from exc
     _validar_relatorio(validar(objeto))
+    if objeto["tipo"] == "Via" and not shape(objeto["geometria"]).is_valid:
+        mensagem = "A via precisa ter pelo menos duas posições distintas no CRS do campus."
+        raise ErroIngestao(
+            422, "OBJETO_INVALIDO", mensagem,
+            detalhes=[{"codigo": "GEOMETRIA_INVALIDA", "local": "/geometria", "mensagem": mensagem}],
+        )
     return objeto
 
 
@@ -133,7 +146,7 @@ class ServicoIngestao:
             feature = pedido["feature"]
             objeto_id = pedido.get("objetoId")
             if objeto_id is None:
-                tipo = "edificacao" if feature["properties"]["tipo"] == "Edificacao" else "poi"
+                tipo = _TIPOS_IRI[feature["properties"]["tipo"]]
                 objeto_id = f"urn:upm:campus-hig:{tipo}:{uuid4()}"
             elif tx.objeto(objeto_id) is None:
                 raise ErroIngestao(422, "OBJETO_INDISPONIVEL", "O objeto que seria atualizado não existe.")

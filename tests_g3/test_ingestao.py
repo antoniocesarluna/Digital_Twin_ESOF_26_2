@@ -1,3 +1,4 @@
+import base64
 import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
@@ -54,7 +55,8 @@ def verificar_resposta(resposta, rota, metodo, status):
     if "$ref" in resposta_contrato:
         nome = resposta_contrato["$ref"].rsplit("/", 1)[1]
         resposta_contrato = CONTRATO["components"]["responses"][nome]
-    schema = resposta_contrato["content"]["application/json"]["schema"]
+    tipo = resposta.headers["Content-Type"].partition(";")[0]
+    schema = resposta_contrato["content"][tipo]["schema"]
     Draft202012Validator(
         {"$ref": "#/$defs/resposta", "$defs": {"resposta": schema}, "components": CONTRATO["components"]},
         format_checker=FormatChecker(),
@@ -300,6 +302,72 @@ def test_unicode_invalido_rejeita_requisicao_antes_de_gravar(ambiente):
     )
     verificar_resposta(resposta, ROTA + "/{id}/rejeitar", "post", 400)
     assert api.get(envio.headers["Location"], headers=AUTOR).json()["estado"] == "PENDENTE"
+
+
+def test_converter_kml_entrega_feature_sem_criar_submissao(ambiente):
+    api, db = ambiente
+    kml = b'<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Point><coordinates>-46.65,-23.55</coordinates></Point></Placemark></kml>'
+    corpo = {"formato": "KML", "conteudoBase64": base64.b64encode(kml).decode("ascii")}
+    rota = "/v1/arquivos/converter"
+    assert api.post(rota, json=corpo).status_code == 401
+    resposta = api.post(rota, json=corpo, headers=AUTOR)
+    verificar_resposta(resposta, rota, "post", 200)
+    assert resposta.json() == {
+        "type": "Feature", "geometry": {"type": "Point", "coordinates": [-46.65, -23.55]}, "properties": {},
+    }
+    assert registros(db, "SELECT id FROM submissoes") == []
+
+
+@pytest.mark.parametrize(("corpo", "status"), [
+    ({"formato": "KML", "conteudoBase64": "invalido@"}, 422),
+    ({"formato": "DXF", "conteudoBase64": "MTIz"}, 422),
+    ({"formato": "KML", "conteudoBase64": base64.b64encode(b"x" * (1024 * 1024 + 1)).decode("ascii")}, 413),
+])
+def test_conversao_rejeita_arquivo_invalido_sem_gravar(ambiente, corpo, status):
+    api, db = ambiente
+    rota = "/v1/arquivos/converter"
+    verificar_resposta(api.post(rota, json=corpo, headers=AUTOR), rota, "post", status)
+    assert registros(db, "SELECT id FROM submissoes") == []
+
+
+def test_aprovacao_sem_citydb_retorna_503_e_pode_ser_repetida(ambiente, monkeypatch):
+    from psycopg import OperationalError
+
+    import campus_armazenamento
+
+    api, db = ambiente
+    envio = criar(api)
+    destino = envio.headers["Location"]
+
+    def indisponivel():
+        raise OperationalError("conexão indisponível")
+
+    monkeypatch.setenv("G2_DSN", "postgresql://local/indisponivel")
+    monkeypatch.setattr(campus_armazenamento, "conectar", indisponivel)
+    erro = api.post(destino + "/aprovar", headers=DECISAO)
+    verificar_resposta(erro, ROTA + "/{id}/aprovar", "post", 503)
+    assert erro.json()["codigo"] == "DEPENDENCIA_INDISPONIVEL"
+    pendente = api.get(destino, headers=AUTOR)
+    assert (pendente.json()["estado"], pendente.headers["ETag"]) == ("PENDENTE", '"1"')
+    with closing(sqlite3.connect(db)) as conexao:
+        assert conexao.execute("SELECT 1 FROM objetos WHERE id = ?", (envio.json()["objetoId"],)).fetchone() is None
+    assert registros(db, "SELECT id FROM eventos_pendentes") == []
+
+    monkeypatch.delenv("G2_DSN")
+    assert api.post(destino + "/aprovar", headers=DECISAO).status_code == 200
+
+
+@pytest.mark.parametrize("delta_longitude", [0, 1e-10])
+def test_ingestao_recusa_via_sem_comprimento(ambiente, delta_longitude):
+    api, _ = ambiente
+    corpo = exemplo("CadastroVia")
+    geometria = corpo["feature"]["geometry"]
+    longitude, latitude = geometria["coordinates"][0]
+    geometria["coordinates"] = [[longitude, latitude], [longitude + delta_longitude, latitude]]
+
+    resposta = criar(api, corpo)
+    verificar_resposta(resposta, ROTA, "post", 422)
+    assert resposta.json()["detalhes"][0]["codigo"] == "GEOMETRIA_INVALIDA"
 
 
 @pytest.mark.parametrize("valor", ["texto", 4])
