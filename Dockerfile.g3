@@ -5,6 +5,7 @@ COPY requirements.txt requirements-g3.txt ./
 RUN pip install --no-cache-dir -r requirements-g3.txt
 COPY campus_domain/ campus_domain/
 COPY campus_ingestao/ campus_ingestao/
+COPY campus_armazenamento.py ./
 COPY schemas/ schemas/
 COPY examples/ examples/
 COPY openapi/ openapi/

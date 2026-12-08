@@ -98,7 +98,7 @@ Quando um vocabulário do G1 mudar, `test_enumeracoes_sao_os_vocabularios_do_g1`
   - texto: `nome`, `homenageado`, `unidadesOcupantes` e `endereco.logradouro`;
   - classificação: `tipo`, `categoriaUso`, `numeroMapa`, `localizacao`, `situacao`, `categoria`, `classe`, `revestimento` e `cobertura`;
   - espaço: a geometria completa.
-- **G2:** a leitura passa pela porta `RepositorioLeitura` (`campus_catalog/repositorio.py`), com as operações `buscar`, `obter`, `listar_versoes` e `obter_versao`. Enquanto o contrato de leitura do G2 não existir (A-02), o `RepositorioEmMemoria` atende essa porta com a fixture e o histórico do Edifício 41 publicados pelo G1. O adaptador do G2 deve:
+- **G2:** a leitura passa pela porta `RepositorioLeitura` (`campus_catalog/repositorio.py`), com as operações `buscar`, `obter`, `listar_versoes` e `obter_versao`. Com `G2_DSN` definido, o `RepositorioCityDB` lê do 3DCityDB por meio de `campus_armazenamento.py` (contrato em `docs/armazenamento-grupo-2.md`); sem ele, o `RepositorioEmMemoria` atende a porta com a fixture e o histórico do Edifício 41 publicados pelo G1. O adaptador do G2 deve:
   - aplicar os predicados no banco;
   - devolver o total filtrado do mesmo retrato de leitura;
   - levantar `DependenciaIndisponivel` em caso de falha ou timeout;

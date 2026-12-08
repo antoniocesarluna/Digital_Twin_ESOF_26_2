@@ -4,6 +4,8 @@ from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
+import campus_armazenamento as g2
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS campus (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -61,7 +63,10 @@ class RepositorioSQLite:
                             "objeto": objeto,
                         }],
                     }
-                    tx.gravar_objeto(objeto, historico)
+                    tx.gravar_objeto(objeto, historico, publicar=False)
+        if g2.dsn():  # carga inicial do G2 (idempotente): grava o que ainda não estiver no 3DCityDB
+            with self.transacao(escrita=False) as tx:
+                g2.carregar(json.loads(h) for (h,) in tx.conexao.execute("SELECT historico FROM objetos ORDER BY id"))
 
     def _conectar(self):
         return sqlite3.connect(self.caminho, timeout=15, isolation_level=None)
@@ -71,12 +76,20 @@ class RepositorioSQLite:
         with closing(self._conectar()) as conexao:
             conexao.execute("BEGIN IMMEDIATE" if escrita else "BEGIN")
             with conexao:
-                yield Transacao(conexao)
+                tx = Transacao(conexao)
+                try:
+                    yield tx
+                    if tx.g2 is not None:  # confirma no G2 antes do SQLite; uma falha desfaz os dois
+                        tx.g2.commit()
+                finally:
+                    if tx.g2 is not None:
+                        tx.g2.close()
 
 
 class Transacao:
     def __init__(self, conexao: sqlite3.Connection):
         self.conexao = conexao
+        self.g2 = None
 
     def recibo(self, autor, chave):
         linha = self.conexao.execute(
@@ -131,12 +144,15 @@ class Transacao:
         linhas = self.conexao.execute("SELECT documento FROM objetos WHERE id <> ? ORDER BY id", (objeto["id"],))
         return {**json.loads(contexto), "objetos": [*(json.loads(dados) for (dados,) in linhas), objeto]}
 
-    def gravar_objeto(self, objeto, historico):
+    def gravar_objeto(self, objeto, historico, publicar=True):
         self.conexao.execute(
             """INSERT INTO objetos VALUES (?, ?, ?)
                ON CONFLICT (id) DO UPDATE SET documento = excluded.documento, historico = excluded.historico""",
             (objeto["id"], json.dumps(objeto), json.dumps(historico)),
         )
+        if publicar and g2.dsn():  # aprovação: publica a nova versão no G2
+            self.g2 = self.g2 or g2.conectar()
+            g2.gravar(self.g2, historico["versoes"][-1])
 
     def registrar_evento(self, chave, evento):
         self.conexao.execute("INSERT INTO eventos_pendentes VALUES (?, ?, ?)", (evento["idEvento"], chave, json.dumps(evento)))

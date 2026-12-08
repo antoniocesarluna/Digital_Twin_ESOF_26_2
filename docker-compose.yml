@@ -86,10 +86,14 @@ services:
       INGESTAO_TOKENS: '{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}'
       INGESTAO_MODELO: examples/valid/modelo-campus-completo.json   # campus completo do G1 (73 objetos)
       INGESTAO_ORIGENS: http://localhost:8080
+      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # aprovações gravadas no G2; carga inicial do G2 na partida
     volumes:
       - g3-ingestao-data:/data
     ports:
       - "8003:8003"
+    depends_on:
+      g2-citydb:
+        condition: service_healthy
 
   g3-mock:
     image: stoplight/prism:5
@@ -116,18 +120,21 @@ services:
       uvicorn campus_catalog.api:criar_app --factory --host 0.0.0.0 --port 8004"
     environment:
       CATALOGO_TOKENS: '{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}'
-      CATALOGO_MODELO: examples/valid/modelo-campus-completo.json   # campus completo do G1 (73 objetos)
       CATALOGO_ORIGENS: http://localhost:8080
+      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # lê do G2 (3DCityDB)
     volumes:
       - ./requirements.txt:/app/requirements.txt:ro
       - ./requirements-g4.txt:/app/requirements-g4.txt:ro
       - ./campus_domain:/app/campus_domain:ro
       - ./campus_catalog:/app/campus_catalog:ro
+      - ./campus_armazenamento.py:/app/campus_armazenamento.py:ro
       - ./schemas:/app/schemas:ro
       - ./examples:/app/examples:ro
       - ./openapi:/app/openapi:ro
     ports:
       - "127.0.0.1:8004:8004"
+    depends_on:
+      - g3-ingestao            # o G3 faz a carga inicial do G2 ao subir
 
 volumes:
   g2-citydb-data:

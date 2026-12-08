@@ -24,7 +24,7 @@ python -m uvicorn campus_ingestao.api:criar_app --factory --host 127.0.0.1 --por
 
 Abra `http://localhost:8003/docs` para usar o contrato com a API. Nos exemplos de requisição abaixo, use a porta `8003`, o token do autor no envio e o do revisor na decisão. Use o `Location` e a `ETag` devolvidos pela API. A porta `4013` e o cabeçalho `Prefer` são do mock.
 
-A API carrega a fixture do G1 na criação do banco SQLite. Use `INGESTAO_DB` para escolher o arquivo, cujo padrão é `.ingestao/campus.sqlite3`. As submissões, as versões e os eventos pendentes persistem entre reinicializações. Use `INGESTAO_ORIGENS` com uma lista de origens separada por vírgulas para conectar o Leaflet local. Sem `INGESTAO_TOKENS` configurado, as rotas de ingestão recusam acesso. A configuração de identidade compartilhada, a escrita no 3DCityDB e a publicação no RabbitMQ seguem para a etapa de integração.
+A API carrega a fixture do G1 na criação do banco SQLite. Use `INGESTAO_DB` para escolher o arquivo, cujo padrão é `.ingestao/campus.sqlite3`. As submissões, as versões e os eventos pendentes persistem entre reinicializações. Use `INGESTAO_ORIGENS` com uma lista de origens separada por vírgulas para conectar o Leaflet local. Sem `INGESTAO_TOKENS` configurado, as rotas de ingestão recusam acesso. Com `G2_DSN` definido, a API carrega no 3DCityDB as versões que ainda não estão lá ao iniciar e grava cada aprovação no G2 na mesma transação do SQLite (o G2 confirma primeiro; uma falha desfaz os dois). A configuração de identidade compartilhada e a publicação no RabbitMQ seguem para a etapa de integração.
 
 Para executar os testes do G3:
 
@@ -98,7 +98,7 @@ O mock seleciona exemplos de corpo por meio do cabeçalho `Prefer`. Para simular
 ## Interfaces de integração
 
 - A ingestão usa `campus_domain.de_geojson()` e preserva o código, a invariante e o caminho nos erros do domínio. A aprovação revalida o contexto espacial e registra o [histórico canônico](../schemas/json/historico-do-objeto.schema.json).
-- A integração de persistência tem como base o contêiner do [PR #1](https://github.com/antoniocesarluna/Digital_Twin_ESOF_26_2/pull/1), com 3DCityDB v5 e SRID 31983. O caminho de gravação e as permissões para histórico e eventos estão pendentes de definição.
+- A integração de persistência tem como base o contêiner do [PR #1](https://github.com/antoniocesarluna/Digital_Twin_ESOF_26_2/pull/1), com 3DCityDB v5 e SRID 31983. A aprovação grava no G2 por `campus_armazenamento.gravar()`. As permissões para eventos estão pendentes de definição.
 - O contrato prevê `ObjetoUrbanoCadastrado` e `GeometriaAtualizada`, conforme o [schema de eventos](../schemas/json/evento-de-dominio.schema.json), com chave `campus.<tipo>`. A integração com o RabbitMQ, a fonte do objeto no catálogo e a notificação de mudanças apenas textuais estão pendentes.
 - O cliente Leaflet pode usar `Location` para acompanhar a submissão criada e `ETag` no envio de uma decisão. O mock fornece exemplos de estados e erros do contrato.
 
