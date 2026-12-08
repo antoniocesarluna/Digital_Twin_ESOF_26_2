@@ -41,7 +41,14 @@ def test_exemplos_validam_contra_os_schemas(nome, ponteiro, valor):
 
 def test_toda_operacao_declara_os_erros_de_acesso_e_de_dependencia():
     for _, _, op in OPERACOES:
-        assert {"200", "401", "403", "500", "503"} <= set(op["responses"]), op["operationId"]
+        esperados = {"200", "500", "503"} if op.get("security") == [] else {"200", "401", "403", "500", "503"}
+        assert esperados <= set(op["responses"]), op["operationId"]
+
+
+def test_somente_a_saude_dispensa_credencial():
+    publicas = [rota for rota, _, op in OPERACOES if op.get("security") == []]
+    assert publicas == ["/saude"]
+    assert CONTRATO["security"] == [{"token": []}]
 
 
 def test_exemplos_derivados_sao_identicos_a_resposta_real(api):

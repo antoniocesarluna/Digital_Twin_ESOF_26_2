@@ -389,6 +389,58 @@ def test_identidade_sem_permissao_e_403_e_perfil_autorizado_consulta(api):
     assert api.get(BUSCA, headers={"Authorization": "bearer token-revisor"}).status_code == 200
 
 
+def test_perfil_leitor_da_identidade_comum_consulta(api):
+    assert api.get(BUSCA, headers={"Authorization": "Bearer token-g5"}).status_code == 200
+
+
+def test_tokens_podem_vir_de_arquivo(tmp_path, monkeypatch):
+    arquivo = tmp_path / "identidades.json"
+    arquivo.write_text(json.dumps({"token-arquivo": {"usuario": "leitor.arquivo", "perfil": "leitor"}}), "utf-8")
+    monkeypatch.delenv("CATALOGO_TOKENS", raising=False)
+    monkeypatch.setenv("CATALOGO_TOKENS_ARQUIVO", str(arquivo))
+    with criar_cliente(identidades=None) as api:
+        assert api.get(BUSCA, headers={"Authorization": "Bearer token-arquivo"}).status_code == 200
+        assert api.get(BUSCA, headers=LEITOR).status_code == 401
+
+
+def test_variavel_de_tokens_tem_precedencia_sobre_o_arquivo(tmp_path, monkeypatch):
+    arquivo = tmp_path / "identidades.json"
+    arquivo.write_text(json.dumps({"token-arquivo": {"usuario": "leitor.arquivo", "perfil": "leitor"}}), "utf-8")
+    monkeypatch.setenv("CATALOGO_TOKENS_ARQUIVO", str(arquivo))
+    monkeypatch.setenv("CATALOGO_TOKENS", json.dumps({"token-env": {"usuario": "leitor.env", "perfil": "leitor"}}))
+    with criar_cliente(identidades=None) as api:
+        assert api.get(BUSCA, headers={"Authorization": "Bearer token-env"}).status_code == 200
+        assert api.get(BUSCA, headers={"Authorization": "Bearer token-arquivo"}).status_code == 401
+
+
+@pytest.mark.parametrize("conteudo", ['["token"]', '{"t": {"usuario": "ab", "perfil": ""}}', "não é json"])
+def test_arquivo_de_tokens_invalido_falha_na_criacao(tmp_path, monkeypatch, conteudo):
+    arquivo = tmp_path / "identidades.json"
+    arquivo.write_text(conteudo, "utf-8")
+    monkeypatch.delenv("CATALOGO_TOKENS", raising=False)
+    monkeypatch.setenv("CATALOGO_TOKENS_ARQUIVO", str(arquivo))
+    with pytest.raises(ValueError):
+        criar_cliente(identidades=None)
+
+
+# /saude
+def test_saude_e_publica_e_informa_a_versao_do_contrato(api):
+    from apoio import CONTRATO
+    resposta = api.get("/saude")
+    assert verificar_resposta(resposta, "/saude", 200) == {"status": "ok", "versaoContrato": CONTRATO["info"]["version"]}
+    assert "X-Request-Id" in resposta.headers
+
+
+@pytest.mark.parametrize("excecao", [DependenciaIndisponivel("g2 fora"), TimeoutError()])
+def test_saude_com_repositorio_fora_e_503(excecao):
+    with criar_cliente(RepositorioFalho(excecao)) as api:
+        assert verificar_resposta(api.get("/saude"), "/saude", 503)["codigo"] == "DEPENDENCIA_INDISPONIVEL"
+
+
+def test_saude_recusa_parametros(api):
+    assert verificar_resposta(api.get("/saude?detalhe=1"), "/saude", 400)["codigo"] == "PARAMETRO_INVALIDO"
+
+
 def test_perfis_de_consulta_sao_configuraveis():
     with criar_cliente(perfis_consulta=["visitante"]) as api:
         assert api.get(BUSCA, headers=VISITANTE).status_code == 200

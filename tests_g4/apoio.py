@@ -23,6 +23,7 @@ TOKENS = {
     "token-leitor": {"usuario": "leitor.g5", "perfil": "autor"},
     "token-revisor": {"usuario": "revisor.g3", "perfil": "revisor"},
     "token-visitante": {"usuario": "visitante.demo", "perfil": "visitante"},
+    "token-g5": {"usuario": "g5.web", "perfil": "leitor"},
 }
 LEITOR = {"Authorization": "Bearer token-leitor"}
 VISITANTE = {"Authorization": "Bearer token-visitante"}
@@ -116,4 +117,4 @@ class RepositorioFalho:
     def _falhar(self, *args):
         raise self.excecao
 
-    buscar = obter = listar_versoes = obter_versao = _falhar
+    buscar = obter = listar_versoes = obter_versao = verificar = _falhar

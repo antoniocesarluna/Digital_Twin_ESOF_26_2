@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Catálogo e Busca de Objetos do Campus — Grupo 4
-  version: 0.1.0
+  version: 1.0.0
   description: >-
-    Proposta para aprovação (decisão A-01 da especificação do G4). Esta API
-    somente lê os objetos publicados do campus: busca por texto, classificação,
+    Contrato aprovado pelos professores e pelo G5 em 08/12/2026 (decisão A-01
+    da especificação do G4). Mudanças seguem a política MAJOR/MINOR/PATCH,
+    verificada no CI. Esta API somente lê os objetos publicados do campus: busca por texto, classificação,
     bounding box e raio, consulta pelo IRI e acesso ao histórico de versões.
     Os schemas descrevem projeções de consulta em GeoJSON (RFC 7946, WGS 84) e
     não substituem o JSON Schema canônico do Campus Domain (G1 1.0.0). Os
@@ -18,7 +19,51 @@ security:
 tags:
   - name: Objetos
   - name: Histórico
+  - name: Saúde
 paths:
+  /saude:
+    get:
+      tags: [Saúde]
+      operationId: verificarSaude
+      summary: Verificar se o catálogo consegue ler do repositório
+      description: >-
+        Rota pública, sem credencial, para monitoramento e para o indicador de
+        estado do G5. Responde 200 quando o repositório de leitura (G2 ou
+        memória) responde e 503 quando não responde.
+      security: []
+      responses:
+        '200':
+          description: Catálogo e repositório de leitura disponíveis
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/Requisicao'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Saude'
+              examples:
+                saudavel:
+                  value:
+                    status: ok
+                    versaoContrato: 1.0.0
+        '400':
+          description: Parâmetro não aceito pela rota
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+              examples:
+                parametroDesconhecido:
+                  value:
+                    codigo: PARAMETRO_INVALIDO
+                    mensagem: Confira os parâmetros da consulta.
+                    erros:
+                      - local: detalhe
+                        mensagem: Parâmetro desconhecido.
+        '500':
+          $ref: '#/components/responses/ErroInterno'
+        '503':
+          $ref: '#/components/responses/DependenciaIndisponivel'
   /v1/objetos:
     get:
       tags: [Objetos]
@@ -423,6 +468,16 @@ components:
             codigo: ERRO_INTERNO
             mensagem: Falha interna não prevista.
   schemas:
+    Saude:
+      type: object
+      additionalProperties: false
+      required: [status, versaoContrato]
+      properties:
+        status:
+          const: ok
+        versaoContrato:
+          type: string
+          description: Versão deste contrato (info.version).
     ObjetoId:
       type: string
       description: IRI de Edificação, Via, Ponto de Interesse ou Área Verde. Pavimento não é consultável de forma independente.

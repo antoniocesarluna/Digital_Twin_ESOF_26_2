@@ -138,7 +138,7 @@ services:
   # ---------------------------------------------------------------- G4 — Catalog & Search
   g4-mock:                   # mock (RNF10)
     image: stoplight/prism:5
-    command: mock -h 0.0.0.0 -p 4010 /api/openapi/catalogo.openapi.yaml
+    command: mock --multiprocess=false -h 0.0.0.0 -p 4010 /api/openapi/catalogo.openapi.yaml
     volumes:
       - ./openapi/catalogo.openapi.yaml:/api/openapi/catalogo.openapi.yaml:ro
     ports:
@@ -151,7 +151,7 @@ services:
       sh -c "pip install --no-cache-dir -q -r requirements-g4.txt &&
       uvicorn campus_catalog.api:criar_app --factory --host 0.0.0.0 --port 8004"
     environment:
-      CATALOGO_TOKENS: '{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}'
+      CATALOGO_TOKENS: '{"token-leitor":{"usuario":"leitor.demo","perfil":"leitor"}}'
       CATALOGO_ORIGENS: http://localhost:8080
       G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # lê do G2 (3DCityDB)
     volumes:

@@ -43,6 +43,10 @@ class Pagina:
 
 
 class RepositorioLeitura(Protocol):
+    def verificar(self) -> None:
+        """Confirma que o repositório responde, com uma leitura mínima. Levanta DependenciaIndisponivel se não."""
+        ...
+
     def buscar(self, filtros: Filtros, limite: int, deslocamento: int) -> Pagina:
         """Retratos correntes que atendem aos filtros, ordenados pelo IRI, com o total antes do recorte."""
         ...
@@ -94,6 +98,9 @@ class RepositorioEmMemoria:
         for objeto_id, versoes in self._historicos.items():
             self._objetos[objeto_id] = copy.deepcopy(versoes[-1]["objeto"])
 
+    def verificar(self) -> None:
+        """Em memória, o repositório sempre responde."""
+
     def buscar(self, filtros: Filtros, limite: int, deslocamento: int) -> Pagina:
         encontrados = [o for _, o in sorted(self._objetos.items()) if atende(o, filtros)]
         return Pagina(copy.deepcopy(encontrados[deslocamento : deslocamento + limite]), len(encontrados))
@@ -131,8 +138,15 @@ class RepositorioCityDB:
         try:
             with g2.conectar(self.dsn) as conexao:
                 return funcao(conexao, *args, **kwargs)
-        except psycopg.OperationalError as exc:
+        except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+            # OperationalError cobre conexão recusada e statement_timeout (QueryCanceled);
+            # InterfaceError cobre conexão perdida no meio da consulta. Erros de
+            # programação (SQL inválido) continuam virando 500 para não mascarar bugs.
             raise DependenciaIndisponivel("G2 indisponível") from exc
+
+    def verificar(self) -> None:
+        """Só abre a conexão e executa SELECT 1: não lê tabelas nem carrega objetos."""
+        self._ler(lambda conexao: conexao.execute("SELECT 1").fetchone())
 
     def buscar(self, filtros: Filtros, limite: int, deslocamento: int) -> Pagina:
         objetos = self._ler(g2.buscar, filtros.tipo, filtros.atributos, filtros.bbox, filtros.centro, filtros.raio)
