@@ -2,10 +2,10 @@
 
 `RepositorioLeitura` reúne as capacidades da §7.1 da especificação do G4:
 buscar, obter, listarVersoes e obterVersao. O G2 ainda não publicou um
-contrato de leitura do CityDB (decisão A-02). Até lá, `RepositorioEmMemoria`
-atende a mesma porta com a fixture e os históricos publicados pelo G1. O
-adaptador real do G2 deve aplicar os mesmos predicados no banco, sem trazer
-tudo para filtrar em memória.
+contrato de leitura do CityDB (decisão A-02). `RepositorioCityDB` lê do G2
+quando G2_DSN está definido: tipo, atributos e predicados espaciais rodam no
+banco; a busca textual roda aqui. Sem G2_DSN, `RepositorioEmMemoria` atende a
+mesma porta com a fixture e os históricos publicados pelo G1.
 """
 
 from __future__ import annotations
@@ -18,12 +18,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+import psycopg
+
+import campus_armazenamento as g2
 from campus_catalog import espacial
 from campus_catalog.erros import DependenciaIndisponivel, HistoricoIndisponivel
 from campus_catalog.filtros import Filtros
 from campus_catalog.texto import corresponde
 
-__all__ = ["DependenciaIndisponivel", "HistoricoIndisponivel", "Pagina", "RepositorioEmMemoria", "RepositorioLeitura", "carregar_padrao"]
+__all__ = [
+    "DependenciaIndisponivel", "HistoricoIndisponivel", "Pagina", "RepositorioCityDB", "RepositorioEmMemoria", "RepositorioLeitura",
+    "carregar_padrao",
+]
 
 RAIZ = Path(__file__).resolve().parents[1]
 FIXTURE = RAIZ / "examples" / "valid" / "modelo-campus-higienopolis.json"
@@ -115,11 +121,43 @@ class RepositorioEmMemoria:
         return None
 
 
-def carregar_padrao() -> RepositorioEmMemoria:
-    """Fixture do Campus Higienópolis e históricos publicados pelo G1.
+class RepositorioCityDB:
+    """Leitura do repositório do G2 (3DCityDB). Uma consulta por chamada: itens e total saem do mesmo retrato."""
+
+    def __init__(self, dsn: str):
+        self.dsn = dsn
+
+    def _ler(self, funcao, *args, **kwargs):
+        try:
+            with g2.conectar(self.dsn) as conexao:
+                return funcao(conexao, *args, **kwargs)
+        except psycopg.OperationalError as exc:
+            raise DependenciaIndisponivel("G2 indisponível") from exc
+
+    def buscar(self, filtros: Filtros, limite: int, deslocamento: int) -> Pagina:
+        objetos = self._ler(g2.buscar, filtros.tipo, filtros.atributos, filtros.bbox, filtros.centro, filtros.raio)
+        encontrados = [o for o in objetos if not filtros.termos or corresponde(filtros.termos, o)]
+        return Pagina(encontrados[deslocamento : deslocamento + limite], len(encontrados))
+
+    def obter(self, objeto_id: str) -> dict | None:
+        objetos = self._ler(g2.buscar, objeto_id=objeto_id)
+        return objetos[0] if objetos else None
+
+    def listar_versoes(self, objeto_id: str, limite: int, deslocamento: int) -> Pagina | None:
+        versoes = self._ler(g2.historico, objeto_id)
+        return Pagina(versoes[deslocamento : deslocamento + limite], len(versoes)) if versoes else None
+
+    def obter_versao(self, objeto_id: str, versao: int) -> dict | None:
+        return next((r for r in self._ler(g2.historico, objeto_id) if r["versao"] == versao), None)
+
+
+def carregar_padrao() -> RepositorioLeitura:
+    """G2 (3DCityDB) quando G2_DSN está definido; senão, fixture do G1 em memória.
 
     CATALOGO_MODELO troca a fixture (por exemplo, pelo campus completo do G1 na demonstração).
     """
+    if g2.dsn():
+        return RepositorioCityDB(g2.dsn())
     caminho = os.getenv("CATALOGO_MODELO")
     modelo = json.loads((RAIZ / caminho if caminho else FIXTURE).read_text("utf-8"))
     historicos = [json.loads(p.read_text("utf-8")) for p in HISTORICOS]

@@ -19,7 +19,7 @@ def _poly(parent, g, gid):
     ms = ET.SubElement(parent, q("gml", "MultiSurface"), {q("gml", "id"): gid + "-MS", "srsName": SRS})
     pol = ET.SubElement(ET.SubElement(ms, q("gml", "surfaceMember")), q("gml", "Polygon"))
     lr = ET.SubElement(ET.SubElement(pol, q("gml", "exterior")), q("gml", "LinearRing"))
-    ET.SubElement(lr, q("gml", "posList")).text = " ".join(f"{x} {y}" for x, y in g.coordenadas[0])
+    ET.SubElement(lr, q("gml", "posList"), {"srsDimension": "2"}).text = " ".join(f"{x} {y}" for x, y in g.coordenadas[0])
 
 def _attr(parent, nome, valor, tipo="StringAttribute"):
     a = ET.SubElement(ET.SubElement(parent, q("core", "genericAttribute")), q("gen", tipo))
@@ -29,11 +29,11 @@ def _attr(parent, nome, valor, tipo="StringAttribute"):
 def _linha(parent, g, gid):
     mc = ET.SubElement(parent, q("gml", "MultiCurve"), {q("gml", "id"): gid + "-MC", "srsName": SRS})
     ls = ET.SubElement(ET.SubElement(mc, q("gml", "curveMember")), q("gml", "LineString"))
-    ET.SubElement(ls, q("gml", "posList")).text = " ".join(f"{x} {y}" for x, y in g.coordenadas)
+    ET.SubElement(ls, q("gml", "posList"), {"srsDimension": "2"}).text = " ".join(f"{x} {y}" for x, y in g.coordenadas)
 
 def _ponto(parent, g, gid):
     pt = ET.SubElement(parent, q("gml", "Point"), {q("gml", "id"): gid + "-PT", "srsName": SRS})
-    ET.SubElement(pt, q("gml", "pos")).text = f"{g.coordenadas[0]} {g.coordenadas[1]}"
+    ET.SubElement(pt, q("gml", "pos"), {"srsDimension": "2"}).text = f"{g.coordenadas[0]} {g.coordenadas[1]}"
 
 def _cabecalho(parent, o, gid):
     ET.SubElement(parent, q("gml", "identifier"), {"codeSpace": "urn:upm:campus-hig"}).text = o.id.valor

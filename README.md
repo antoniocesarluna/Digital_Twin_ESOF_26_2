@@ -112,8 +112,8 @@ php -S localhost:8080 -t public public/index.php
 3. **Eventos:** registro das chamadas reais (método, rota, status, tempo, `X-Request-Id`).
 
 A proposta enviada aparece tracejada no mapa até ser aprovada por um revisor no G3
-(`POST /v1/submissoes/{id}/aprovar`). O G4 ainda usa repositório em memória, então a aprovação
-não reflete no catálogo até a integração com o G2.
+(`POST /v1/submissoes/{id}/aprovar`). A aprovação é gravada no 3DCityDB (G2), e o G4 lê de lá:
+o objeto aprovado aparece no mapa na próxima consulta.
 
 ## Estrutura
 
@@ -137,3 +137,12 @@ não reflete no catálogo até a integração com o G2.
 | Pílula do serviço apagada | O serviço não responde; confira a URL/porta e os tokens (`G3_TOKEN`, `G4_TOKEN`) |
 | "Catálogo (G4) indisponível" | Suba o G4 ou use `docker compose up -d --build` |
 | Mapa cinza, sem tiles | Verifique a conexão com a internet |
+
+# Spatial Storage · Grupo 2 · Gêmeo Digital Urbano
+
+`campus_armazenamento.py` grava os objetos do G1 no 3DCityDB v5 e os lê de volta. O G3 grava cada aprovação
+(e faz a carga inicial ao subir); o G4 lê dele quando `G2_DSN` está definido. Detalhes em
+[`docs/armazenamento-grupo-2.md`](docs/armazenamento-grupo-2.md).
+
+    docker compose up -d g2-citydb
+    G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb pytest tests_g2
