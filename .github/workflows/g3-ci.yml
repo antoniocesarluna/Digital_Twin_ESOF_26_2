@@ -48,8 +48,10 @@ jobs:
       - name: Mock Prism responde pelo Compose unificado
         run: |
           docker compose up -d g3-mock
-          curl --retry 15 --retry-connrefused --retry-delay 1 --max-time 5 -fsS \
+          curl --retry 15 --retry-all-errors --retry-delay 1 --max-time 5 -fsS \
             -H 'Authorization: Bearer demo' \
             -H 'Prefer: example=pendente' \
+            -o "$RUNNER_TEMP/g3-prism.json" \
             'http://localhost:4011/v1/submissoes/5523998e-d9eb-4afd-9422-f863c2abfc96' \
-            | python -c 'import json, sys; assert json.load(sys.stdin)["estado"] == "PENDENTE"'
+            || { docker compose logs g3-mock; exit 1; }
+          python -c 'import json, sys; assert json.load(sys.stdin)["estado"] == "PENDENTE"' < "$RUNNER_TEMP/g3-prism.json"
