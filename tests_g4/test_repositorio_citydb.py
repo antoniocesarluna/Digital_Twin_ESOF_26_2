@@ -109,3 +109,44 @@ def test_carregar_padrao_aceita_o_campus_completo(monkeypatch):
     monkeypatch.delenv("G2_DSN", raising=False)
     monkeypatch.setenv("CATALOGO_MODELO", "examples/valid/modelo-campus-completo.json")
     assert carregar_padrao().buscar(Filtros(), 1, 0).total == 73
+
+
+def test_saude_no_g2_e_uma_leitura_minima_sem_carregar_o_catalogo(monkeypatch):
+    executados = []
+
+    class Conexao:
+        def execute(self, sql):
+            executados.append(sql)
+            return self
+
+        def fetchone(self):
+            return (1,)
+
+    @contextlib.contextmanager
+    def conectar(dsn):
+        yield Conexao()
+
+    def buscar(*args, **kwargs):
+        raise AssertionError("a saúde não deve buscar objetos")
+
+    monkeypatch.setattr(g2, "conectar", conectar)
+    monkeypatch.setattr(g2, "buscar", buscar)
+    with criar_cliente(RepositorioCityDB("dsn")) as api:
+        assert verificar_resposta(api.get("/saude"), "/saude", 200)["status"] == "ok"
+    assert executados == ["SELECT 1"]
+
+
+def test_saude_usa_a_busca_em_repositorio_sem_verificar():
+    class RepositorioAntigo:
+        def __init__(self):
+            self.interno = carregar_padrao()
+            self.chamadas = []
+
+        def buscar(self, filtros, limite, deslocamento):
+            self.chamadas.append(limite)
+            return self.interno.buscar(filtros, limite, deslocamento)
+
+    repo = RepositorioAntigo()
+    with criar_cliente(repo) as api:
+        assert api.get("/saude").status_code == 200
+    assert repo.chamadas == [1]

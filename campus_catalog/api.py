@@ -223,7 +223,11 @@ def criar_app(
     def saude(request: Request):
         """Pública: indica se o catálogo consegue ler do repositório (G2 ou memória)."""
         ler_parametros(interpretar_sem_parametros, request)
-        consultar(request, repo.buscar, Filtros(), 1, 0)
+        verificar = getattr(repo, "verificar", None)
+        if verificar is not None:
+            consultar(request, verificar)
+        else:  # implementações da porta anteriores a verificar()
+            consultar(request, repo.buscar, Filtros(), 1, 0)
         return {"status": "ok", "versaoContrato": contrato["info"]["version"]}
 
     @app.get("/v1/objetos")

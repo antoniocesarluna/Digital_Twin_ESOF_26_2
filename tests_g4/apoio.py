@@ -117,4 +117,4 @@ class RepositorioFalho:
     def _falhar(self, *args):
         raise self.excecao
 
-    buscar = obter = listar_versoes = obter_versao = _falhar
+    buscar = obter = listar_versoes = obter_versao = verificar = _falhar
