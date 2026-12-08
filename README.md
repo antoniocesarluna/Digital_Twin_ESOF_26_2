@@ -80,11 +80,14 @@ serviços externos e são pulados sem eles:
 
 ```bash
 docker compose up -d --wait g2-citydb && docker compose --profile eventos up -d --wait g3-rabbitmq
+docker compose --profile eventos exec g3-rabbitmq sh -c 'rabbitmqctl add_vhost teste; rabbitmqctl set_permissions -p teste campus ".*" ".*" ".*"'
 G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb \
-G3_AMQP_URL_TESTE='amqp://campus:campus-local@localhost:5672/%2F' pytest -m integracao
+G3_AMQP_URL_TESTE='amqp://campus:campus-local@127.0.0.1:5672/teste' pytest -m integracao
 ```
 
-Os testes de integração do G2 apagam os objetos do campus nesse banco; depois, `docker compose down -v` e suba de novo.
+O teste do publicador precisa de um vhost só dele: no vhost padrão, a fila `campus.demonstracao` do publicador
+torna roteáveis as mensagens que o teste espera ver recusadas. Os testes de integração do G2 apagam os objetos
+do campus nesse banco; depois, `docker compose down -v` e suba de novo.
 
 ## Integração contínua
 

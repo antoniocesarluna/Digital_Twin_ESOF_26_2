@@ -1,6 +1,7 @@
 """A estrutura do repositório é por finalidade, não por grupo: estes testes impedem que ela volte a se espalhar."""
 
 import re
+import subprocess
 import tomllib
 
 from tests.comum import RAIZ
@@ -28,8 +29,14 @@ def test_requirements_dev_inclui_o_de_execucao_e_nao_o_repete():
     assert not _requisitos("requirements.txt") & _requisitos("requirements-dev.txt")
 
 
+def _versionados_na_raiz() -> set[str]:
+    """Primeiro nível dos arquivos versionados: caches e pastas locais ignoradas pelo Git não contam."""
+    saida = subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+    return {linha.split("/", 1)[0] for linha in saida.splitlines()}
+
+
 def test_sem_arquivos_por_grupo_na_raiz():
-    nomes = {p.name for p in RAIZ.iterdir()}
+    nomes = _versionados_na_raiz()
     assert not [n for n in nomes if re.fullmatch(r"Dockerfile\..+|requirements-g\d.*\.txt|docker-compose\.g\d\.yml|tests_g\d", n)]
     assert [p.name for p in (RAIZ / ".github" / "workflows").iterdir()] == ["ci.yml"]
 
