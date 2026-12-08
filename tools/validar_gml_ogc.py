@@ -24,14 +24,28 @@ class ResolvedorHttp(etree.Resolver):
     """Baixa os XSD com o Python: o libxml2 do lxml não acessa https, e os schemas da OGC só são servidos assim."""
 
     def resolve(self, url, pubid, contexto):
-        if not url or not url.startswith(("http://", "https://")):
+        remota = url_remota(url)
+        if remota is None:
             return None
-        destino = CACHE / url.split("://", 1)[1]
+        destino = CACHE / remota.split("://", 1)[1]
         if not destino.exists():
             destino.parent.mkdir(parents=True, exist_ok=True)
-            with urllib.request.urlopen(url.replace("http://", "https://", 1), timeout=60) as resposta:
+            with urllib.request.urlopen(remota, timeout=60) as resposta:
                 destino.write_bytes(resposta.read())
         return self.resolve_filename(str(destino), contexto)
+
+
+def url_remota(url):
+    """URL https de um XSD. Includes relativos de um XSD já em cache chegam como caminho local dentro do cache."""
+    if not url:
+        return None
+    if url.startswith(("http://", "https://")):
+        return "https://" + url.split("://", 1)[1]
+    caminho = url.removeprefix("file://")
+    raiz = str(CACHE) + "/"
+    if caminho.startswith(raiz):
+        return "https://" + caminho[len(raiz):]
+    return None
 
 
 def main():
