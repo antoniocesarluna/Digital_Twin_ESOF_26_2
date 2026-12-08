@@ -1,0 +1,11 @@
+# Desenvolvimento local (carregado automaticamente pelo `docker compose`):
+# monta o código da interface do G5 para editar e recarregar o navegador (F5).
+# O CI usa só o docker-compose.yml, com as imagens construídas.
+services:
+  web:
+    volumes:
+      - ./templates:/app/templates:ro
+      - ./src:/app/src:ro
+      - ./public/assets:/app/public/assets:ro
+      - ./public/index.php:/app/public/index.php:ro
+      - ./schemas/vocab:/app/schemas/vocab:ro

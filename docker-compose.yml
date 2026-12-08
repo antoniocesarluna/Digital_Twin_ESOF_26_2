@@ -1,8 +1,9 @@
-# Gêmeo Digital — stack completa (G1, G2, G3, G4 + web)
+# Gêmeo Digital — pilha completa (G1, G2, G3, G4 e interface do G5)
 #
-# Subir tudo:            docker compose up -d --build
+# Subir tudo:            docker compose up -d --build --wait
 # Só os mocks (RNF10):   docker compose up -d g1-mock g3-mock g4-mock
-# Só a aplicação real:   docker compose up -d --build web
+# Eventos (RabbitMQ):    docker compose --profile eventos up -d --build g3-publicador
+# Verificar a pilha:     python tools/verificar_pilha.py
 #
 # Portas no host:
 #   web              http://localhost:8080   (G5 — interface)
@@ -16,11 +17,30 @@
 #
 # O navegador só fala com o web (8080). O PHP encaminha /api/* para G1, G3 e G4
 # dentro da rede do Compose e injeta os tokens, que nunca chegam ao navegador.
+# Os tokens abaixo são exemplos locais; o acordo de identidade está em A-03.
+#
+# docker-compose.override.yml (carregado automaticamente) monta o código do G5
+# para edição ao vivo. O CI usa só este arquivo, com as imagens construídas.
+
+x-servicos: &servicos      # uma imagem Python para G1, G3 e G4 (Dockerfile, alvo servicos)
+  image: gemeo-campus/servicos:local
+  build:
+    context: .
+    target: servicos
+
+x-saude: &saude
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 10s
 
 services:
   # ---------------------------------------------------------------- G5 · WEB
   web:
-    build: .
+    image: gemeo-campus/web:local
+    build:
+      context: .
+      target: web
     container_name: gemeo-digital
     ports:
       - "8080:8080"
@@ -30,29 +50,27 @@ services:
       G4_URL: http://g4-catalogo:8004
       G3_TOKEN: token-autor
       G4_TOKEN: token-leitor
-    # Edite os arquivos no seu computador e recarregue o navegador (F5)
-    volumes:
-      - ./templates:/app/templates
-      - ./src:/app/src
-      - ./public/assets:/app/public/assets
-      - ./public/index.php:/app/public/index.php
-      - ./schemas/vocab:/app/schemas/vocab:ro
     depends_on:
-      - g1-campus-domain
-      - g3-ingestao
-      - g4-catalogo
+      g1-campus-domain:
+        condition: service_healthy
+      g3-ingestao:
+        condition: service_healthy
+      g4-catalogo:
+        condition: service_healthy
 
   # ---------------------------------------------------------------- G1
   g1-campus-domain:          # serviço real: vocabulários, schemas, fixtures, validação e conversões
-    build:
-      context: .
-      dockerfile: Dockerfile.g1
+    <<: *servicos
+    command: ["python", "-m", "campus_domain.servico", "--porta", "8001"]
     ports:
       - "8081:8001"
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/saude')"]
 
   g1-mock:                   # mock gerado do OpenAPI (RNF10)
     image: stoplight/prism:5
-    command: mock -h 0.0.0.0 -p 4010 /api/openapi/campus-domain.openapi.json
+    command: mock --multiprocess=false -h 0.0.0.0 -p 4010 /api/openapi/campus-domain.openapi.json
     volumes:
       - ./openapi:/api/openapi:ro
       - ./schemas:/api/schemas:ro
@@ -77,20 +95,21 @@ services:
       retries: 20
 
   # ---------------------------------------------------------------- G3 — Ingestão
-  # Os tokens abaixo são exemplos locais; o acordo de identidade entre os grupos está pendente (A-03).
-  g3-ingestao:               # serviço real
-    build:
-      context: .
-      dockerfile: Dockerfile.g3
+  g3-ingestao:               # serviço real; faz a carga inicial do G2 ao subir
+    <<: *servicos
+    command: ["uvicorn", "campus_ingestao.api:criar_app", "--factory", "--host", "0.0.0.0", "--port", "8003"]
     environment:
       INGESTAO_TOKENS: '{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}'
       INGESTAO_MODELO: examples/valid/modelo-campus-completo.json   # campus completo do G1 (73 objetos)
       INGESTAO_ORIGENS: http://localhost:8080
-      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # aprovações gravadas no G2; carga inicial do G2 na partida
+      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # aprovações gravadas no G2
     volumes:
       - g3-ingestao-data:/data
     ports:
       - "8003:8003"
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/openapi.json')"]
     depends_on:
       g2-citydb:
         condition: service_healthy
@@ -110,6 +129,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: campus
       RABBITMQ_DEFAULT_PASS: campus-local
+    ports:
+      - "127.0.0.1:5672:5672"
     volumes:
       - g3-rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -119,9 +140,7 @@ services:
       retries: 20
 
   g3-publicador:
-    build:
-      context: .
-      dockerfile: Dockerfile.g3
+    <<: *servicos
     profiles: [eventos]
     command: ["python", "-m", "campus_ingestao.publicador"]
     environment:
@@ -131,7 +150,7 @@ services:
       - g3-ingestao-data:/data
     depends_on:
       g3-ingestao:
-        condition: service_started
+        condition: service_healthy
       g3-rabbitmq:
         condition: service_healthy
 
@@ -144,29 +163,21 @@ services:
     ports:
       - "127.0.0.1:4014:4010"
 
-  g4-catalogo:               # serviço real
-    image: python:3.12-slim
-    working_dir: /app
-    command: >-
-      sh -c "pip install --no-cache-dir -q -r requirements-g4.txt &&
-      uvicorn campus_catalog.api:criar_app --factory --host 0.0.0.0 --port 8004"
+  g4-catalogo:               # serviço real; lê do G2 (3DCityDB)
+    <<: *servicos
+    command: ["uvicorn", "campus_catalog.api:criar_app", "--factory", "--host", "0.0.0.0", "--port", "8004"]
     environment:
       CATALOGO_TOKENS: '{"token-leitor":{"usuario":"leitor.demo","perfil":"leitor"}}'
       CATALOGO_ORIGENS: http://localhost:8080
-      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb   # lê do G2 (3DCityDB)
-    volumes:
-      - ./requirements.txt:/app/requirements.txt:ro
-      - ./requirements-g4.txt:/app/requirements-g4.txt:ro
-      - ./campus_domain:/app/campus_domain:ro
-      - ./campus_catalog:/app/campus_catalog:ro
-      - ./campus_armazenamento.py:/app/campus_armazenamento.py:ro
-      - ./schemas:/app/schemas:ro
-      - ./examples:/app/examples:ro
-      - ./openapi:/app/openapi:ro
+      G2_DSN: postgresql://citydb:citydb@g2-citydb:5432/citydb
     ports:
       - "127.0.0.1:8004:8004"
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/saude')"]
     depends_on:
-      - g3-ingestao            # o G3 faz a carga inicial do G2 ao subir
+      g3-ingestao:           # o G3 carrega o campus no G2 antes de ficar saudável
+        condition: service_healthy
 
 volumes:
   g2-citydb-data:
