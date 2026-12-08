@@ -16,7 +16,11 @@ O sistema é dividido em cinco Bounded Contexts (DDD), um por grupo, ligados por
 
 Fluxo: o G5 consulta o catálogo do G4, que lê do 3DCityDB por meio do G2; o cadastro passa do G5 ao G3, que valida
 com a biblioteca do G1 e, na aprovação, grava no G2 e publica o evento de domínio no RabbitMQ.
-Linguagem ubíqua, invariantes e ADRs estão em [docs/](docs/).
+Linguagem ubíqua, invariantes e ADRs estão em [docs/](docs/). Documentos de referência:
+
+- [Enunciado da atividade](docs/Gêmeo%20Digital%20Urbano%20-%20Projeto%20PPGCA_EngSw_2027_2.pdf) (PDF dos professores);
+- [Documento do Grupo 1](docs/Grupo1_Campus_Domain_Gemeo_Digital_v1.0.0.pdf) (contrato de ontologia v1.0.0, Revisão 2);
+- [Especificação do Grupo 4](docs/especificacao-grupo-4.docx) (catálogo, minuta 0.1.0 aprovada como contrato 1.0.0).
 
 ## Executar com Docker
 
@@ -31,12 +35,19 @@ docker compose --profile eventos up -d --build g3-publicador  # opcional: Rabbit
 | Interface (G5) | 8080 | Ingestão (G3) | 8003 |
 | Campus Domain (G1) | 8081 | Catálogo (G4) | 8004 |
 | 3DCityDB (G2) | 5432 | Mocks Prism de G1, G3 e G4 | 4010, 4011, 4014 |
+| RabbitMQ (perfil `eventos`) | 5672 | | |
+
+Saúde dos serviços: `GET :8081/saude` (G1), `GET :8004/saude` (G4, pública) e `GET :8080/api/saude` (os três,
+pela interface). Depois de atualizar o repositório, recrie os volumes para o G3 recarregar o campus no 3DCityDB:
+`docker compose down -v && docker compose up -d --build --wait`.
 
 Um único `Dockerfile` gera duas imagens: o alvo `servicos` (Python, usado por G1, G3, publicador e G4, cada um
 com seu comando no `docker-compose.yml`) e o alvo `web` (PHP, interface do G5). As imagens rodam sem root e têm
 healthcheck. O `docker-compose.override.yml` só monta o código do G5 para edição ao vivo.
 
-Aprovar e rejeitar submissões ainda é feito pela API do G3 (seção 11.3 do documento consolidado):
+Os tokens do `docker-compose.yml` são exemplos locais: `token-autor` e `token-revisor` no G3 e `token-leitor`
+(perfil `leitor`) no G4; o acordo de identidade comum é a decisão A-03. Aprovar e rejeitar submissões ainda é
+feito pela API do G3 (detalhes em [docs/ingestao-grupo-3.md](docs/ingestao-grupo-3.md)):
 
 ```bash
 curl -s http://localhost:8003/v1/submissoes -H "Authorization: Bearer token-revisor"
@@ -69,8 +80,11 @@ Cada serviço sobe como descrito na documentação do seu grupo. Sem `G2_DSN`, G
 ├── docs/                   documentação por grupo, linguagem ubíqua, invariantes, ADRs
 ├── Dockerfile              alvos servicos (Python) e web (PHP)
 ├── docker-compose.yml      pilha completa e mocks
+├── docker-compose.override.yml  montagens de desenvolvimento do G5 (carregado automaticamente)
 ├── requirements.txt        dependências de execução de todos os serviços Python
-└── requirements-dev.txt    testes, lint, tipos e ferramentas do CI
+├── requirements-dev.txt    testes, lint, tipos e ferramentas do CI
+├── pyproject.toml          pacote do G1 e configuração do pytest, ruff e mypy
+└── composer.json, package.json, scripts/  dependências da interface do G5 (Twig; Bootstrap e Leaflet)
 ```
 
 ## Testes
