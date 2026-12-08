@@ -206,7 +206,7 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
         id: str, identidade: Annotated[Identidade, Depends(revisar)], revisao: Annotated[int, Depends(ler_revisao)],
         pedido: Annotated[object, Depends(_ler_json)],
     ):
-        if not validador_rejeicao.is_valid(pedido):
+        if not validador_rejeicao.is_valid(pedido) or not isinstance(pedido, dict):
             raise _requisicao_invalida("Informe a justificativa da rejeição.")
         return _responder(servico.decidir(identidade, _id_submissao(id), revisao, pedido["justificativa"]))
 
@@ -218,7 +218,7 @@ def criar_app(*, caminho_db=None, identidades=None, origens=None):
         conteudo = pedido.get("conteudoBase64") if isinstance(pedido, dict) else None
         if isinstance(conteudo, str) and len(conteudo) > _LIMITE_BASE64:
             raise _arquivo_muito_grande()
-        if not validador_conversao.is_valid(pedido):
+        if not validador_conversao.is_valid(pedido) or not isinstance(pedido, dict) or not isinstance(conteudo, str):
             raise ErroIngestao(422, "ARQUIVO_VETORIAL_INVALIDO", "Informe o formato, o arquivo em Base64 e o CRS de origem para DXF.")
         try:
             arquivo = base64.b64decode(conteudo, validate=True)

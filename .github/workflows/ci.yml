@@ -1,0 +1,161 @@
+name: ci
+# Um workflow para o repositório inteiro (G1 a G5), com jobs por finalidade.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["g1-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  qualidade:
+    name: Lint, tipos e contratos regenerados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - name: ruff
+        run: ruff check .
+      - name: mypy
+        run: mypy campus_domain campus_armazenamento campus_ingestao campus_catalog
+      - name: OpenAPI de G1, G3 e G4 válidos
+        run: |
+          python - <<'EOF'
+          import json, pathlib, yaml
+          from openapi_spec_validator import validate
+          for arquivo in ["openapi/campus-domain.openapi.json", "openapi/ingestao.openapi.yaml", "openapi/catalogo.openapi.yaml"]:
+              caminho = pathlib.Path(arquivo).resolve()
+              texto = caminho.read_text(encoding="utf-8")
+              # base_uri: o OpenAPI do G1 referencia ../schemas/json/*.schema.json
+              validate(json.loads(texto) if arquivo.endswith(".json") else yaml.safe_load(texto), base_uri=caminho.as_uri())
+              print("ok", arquivo)
+          EOF
+      - name: Contrato do G1 e OpenAPI regenerados = versionados
+        run: |
+          rm -rf examples/valid examples/invalid schemas/json schemas/jsonld schemas/vocab
+          python tools/build_contract.py && python tools/build_openapi.py
+          git diff --exit-code
+
+  testes:
+    name: Testes (unidade, contrato, Pact e integração)
+    runs-on: ubuntu-latest
+    services:
+      citydb:
+        image: 3dcitydb/3dcitydb-pg:17-3.4-5.1.4
+        env: { POSTGRES_DB: citydb, POSTGRES_USER: citydb, POSTGRES_PASSWORD: citydb, SRID: "31983" }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h localhost -U citydb" --health-interval 5s --health-retries 30
+      rabbitmq:
+        image: rabbitmq:4
+        env: { RABBITMQ_DEFAULT_USER: campus, RABBITMQ_DEFAULT_PASS: campus-teste }
+        ports: ["5672:5672"]
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      G2_DSN_TESTE: postgresql://citydb:citydb@localhost:5432/citydb
+      G3_AMQP_URL_TESTE: amqp://campus:campus-teste@localhost:5672/%2F
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - name: pytest (todos os contextos; nenhum teste de integração pode ser pulado)
+        run: |
+          set -o pipefail
+          python -m pytest -q -rs \
+            --cov=campus_domain --cov=campus_armazenamento --cov=campus_ingestao --cov=campus_catalog \
+            --cov-fail-under=85 | tee pytest.log
+          if grep -q "skipped" pytest.log; then echo "Há testes pulados no CI"; exit 1; fi
+
+  contratos:
+    name: Política de versionamento (G1 e G4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install PyYAML
+      - name: Campus Domain (G1) contra a última tag g1-v*
+        run: |
+          BASE=$(git describe --tags --abbrev=0 --match 'g1-v*' HEAD^ 2>/dev/null || true)
+          if [ -n "$BASE" ]; then python tools/detectar_breaking_change.py --base "$BASE"; else echo "Sem tag g1-v*: nada a comparar."; fi
+      - name: Catálogo (G4) contra a base do PR ou o commit anterior
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="HEAD^"; fi
+          python tools/detectar_breaking_change_catalogo.py --base "$BASE"
+
+  docker:
+    name: Docker (hadolint, compose e verificação de ponta a ponta)
+    runs-on: ubuntu-latest
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+      - name: docker compose config
+        run: docker compose -f docker-compose.yml config -q
+      - name: Construir e subir a pilha (imagens construídas, sem o override de desenvolvimento)
+        run: docker compose -f docker-compose.yml up -d --build --wait --wait-timeout 300
+      - name: Verificação de ponta a ponta pela interface do G5
+        run: python3 tools/verificar_pilha.py
+      - name: Mocks de G1, G3 e G4 respondem
+        run: |
+          curl -fsS localhost:4010/saude > /dev/null
+          curl -fsS -H 'Authorization: Bearer demo' 'localhost:4011/v1/submissoes?estado=PENDENTE' > /dev/null
+          curl -fsS localhost:4014/saude > /dev/null
+          curl -fsS -H 'Authorization: Bearer demo' -H 'Prefer: example=listaPontos' 'localhost:4014/v1/objetos?tipo=PontoDeInteresse' | grep -q achados-e-perdidos
+      - name: Serviços rodam sem root
+        run: |
+          for s in g1-campus-domain g3-ingestao g4-catalogo web; do
+            uid=$(docker compose -f docker-compose.yml exec -T "$s" id -u)
+            echo "$s uid=$uid"; test "$uid" != "0"
+          done
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --tail 100
+      - name: Derrubar a pilha
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
+
+  conformidade-gml:
+    name: CityGML exportado x XSD oficiais da OGC (G1, requer rede)
+    runs-on: ubuntu-latest
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - run: python tools/validar_gml_ogc.py
+
+  publicar:
+    name: Publicar a biblioteca do G1 (tags g1-v*)
+    runs-on: ubuntu-latest
+    needs: [qualidade, testes, conformidade-gml, docker]
+    if: startsWith(github.ref, 'refs/tags/g1-v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: pip install build && python -m build
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+            openapi/campus-domain.openapi.json

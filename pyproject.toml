@@ -18,7 +18,13 @@ dev = ["pytest", "pytest-cov", "pyld", "openapi-spec-validator", "ruff", "mypy"]
 include = ["campus_domain*"]
 
 [tool.pytest.ini_options]
+# Testes de todos os contextos: tests/dominio (G1), tests/armazenamento (G2),
+# tests/ingestao (G3) e tests/catalogo (G4).
 testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integracao: depende de serviço externo (3DCityDB ou RabbitMQ) e é pulado sem as variáveis G2_DSN_TESTE ou G3_AMQP_URL_TESTE",
+]
 
 [tool.ruff]
 line-length = 140
@@ -27,6 +33,12 @@ line-length = 140
 select = ["E", "F", "W", "I"]
 ignore = ["E701", "E702", "E731"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["campus_domain", "campus_armazenamento", "campus_ingestao", "campus_catalog", "tests"]
+
 [tool.ruff.lint.per-file-ignores]
 "tools/*" = ["E501", "E402"]
-"tests/*" = ["E501", "E741"]
+"tests/**" = ["E501", "E741"]
+
+[tool.mypy]
+ignore_missing_imports = true

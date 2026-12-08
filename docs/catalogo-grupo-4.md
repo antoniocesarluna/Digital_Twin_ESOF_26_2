@@ -34,7 +34,7 @@ Na raiz do repositório, com Python 3.11 ou superior:
 ```bash
 python3 -m venv .catalogo/venv
 source .catalogo/venv/bin/activate
-python -m pip install -r requirements-g4.txt
+python -m pip install -r requirements.txt
 export CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"leitor"}}'
 export CATALOGO_ORIGENS='http://localhost:8080'
 python -m uvicorn campus_catalog.api:criar_app --factory --host 127.0.0.1 --port 8004
@@ -88,20 +88,20 @@ O mock devolve exemplos, mas não executa buscas, paginação, conversão espaci
 ## Testes e harness
 
 ```bash
-python -m pytest -q tests_g4 --cov=campus_catalog
+python -m pytest -q tests/catalogo --cov=campus_catalog
 ```
 
 | Arquivo | O que verifica |
 | --- | --- |
-| `tests_g4/test_filtros.py` | G4-RN-01 a RN-10: parâmetros, limites e combinações (CT-04, CT-07); busca textual (CT-02) |
-| `tests_g4/test_espacial.py` | bbox que toca a borda com o centroide fora (CT-05); raio no limite exato, logo além do limite, até o polígono e sem tratar graus como metros (CT-06); orientação RFC 7946 (CT-03) |
-| `tests_g4/test_api.py` | CT-01 a CT-16 contra a API real; cada corpo é validado contra o schema da rota no OpenAPI |
-| `tests_g4/test_openapi.py` | OpenAPI 3.1 válido; exemplos conformes e idênticos às respostas reais; enumerações iguais aos vocabulários do G1; limites do contrato iguais aos da implementação |
-| `tests_g4/test_pact.py` | CT-17: o consumidor G5 gera o pacto com o Pact e o provedor G4 real o verifica em uvicorn, com estados preparados |
-| `tests_g4/test_repositorio_citydb.py` | `RepositorioCityDB` sem banco: busca textual e paginação no G4, versões, e falhas do driver (conexão, timeout, conexão perdida) virando `503` |
-| `tests_g4/test_versionamento.py` | O detector de mudanças incompatíveis classifica MAJOR, MINOR e PATCH e exige o incremento de versão |
+| `tests/catalogo/test_filtros.py` | G4-RN-01 a RN-10: parâmetros, limites e combinações (CT-04, CT-07); busca textual (CT-02) |
+| `tests/catalogo/test_espacial.py` | bbox que toca a borda com o centroide fora (CT-05); raio no limite exato, logo além do limite, até o polígono e sem tratar graus como metros (CT-06); orientação RFC 7946 (CT-03) |
+| `tests/catalogo/test_api.py` | CT-01 a CT-16 contra a API real; cada corpo é validado contra o schema da rota no OpenAPI |
+| `tests/catalogo/test_openapi.py` | OpenAPI 3.1 válido; exemplos conformes e idênticos às respostas reais; enumerações iguais aos vocabulários do G1; limites do contrato iguais aos da implementação |
+| `tests/catalogo/test_pact.py` | CT-17: o consumidor G5 gera o pacto com o Pact e o provedor G4 real o verifica em uvicorn, com estados preparados |
+| `tests/catalogo/test_repositorio_citydb.py` | `RepositorioCityDB` sem banco: busca textual e paginação no G4, versões, e falhas do driver (conexão, timeout, conexão perdida) virando `503` |
+| `tests/catalogo/test_versionamento.py` | O detector de mudanças incompatíveis classifica MAJOR, MINOR e PATCH e exige o incremento de versão |
 
-O workflow `.github/workflows/g4-ci.yml` executa ruff, mypy, os testes com cobertura mínima de 85%, o detector de mudanças incompatíveis e um smoke test do mock pelo `docker-compose.yml`. A leitura contra um 3DCityDB real é testada no CI do G2 (`tests_g2`).
+No CI único (`.github/workflows/ci.yml`), o job `testes` roda esses testes com cobertura mínima de 85% e, com o 3DCityDB como serviço, a leitura do G4 pelo G2 (`tests/armazenamento`); o job `contratos` aplica o detector de mudanças incompatíveis; o job `docker` verifica o mock e a pilha de ponta a ponta (`tools/verificar_pilha.py`).
 
 Quando um vocabulário do G1 mudar, `test_enumeracoes_sao_os_vocabularios_do_g1` falha até o contrato do G4 ser atualizado. Esse é o aviso previsto pela política de versionamento do G1 (seção 6.1): um novo valor de vocabulário é uma mudança MINOR.
 
@@ -130,7 +130,7 @@ python tools/detectar_breaking_change_catalogo.py --base origin/main
   - texto: `nome`, `homenageado`, `unidadesOcupantes` e `endereco.logradouro`;
   - classificação: `tipo`, `categoriaUso`, `numeroMapa`, `localizacao`, `situacao`, `categoria`, `classe`, `revestimento` e `cobertura`;
   - espaço: a geometria completa.
-- **G2:** a leitura passa pela porta `RepositorioLeitura` (`campus_catalog/repositorio.py`), com as operações `buscar`, `obter`, `listar_versoes` e `obter_versao`. Com `G2_DSN` definido, o `RepositorioCityDB` lê do 3DCityDB por meio de `campus_armazenamento.py` (contrato em `docs/armazenamento-grupo-2.md`); sem ele, o `RepositorioEmMemoria` atende a porta com a fixture e o histórico do Edifício 41 publicados pelo G1. O adaptador do G2 deve:
+- **G2:** a leitura passa pela porta `RepositorioLeitura` (`campus_catalog/repositorio.py`), com as operações `buscar`, `obter`, `listar_versoes` e `obter_versao`. Com `G2_DSN` definido, o `RepositorioCityDB` lê do 3DCityDB por meio do pacote `campus_armazenamento` (contrato em `docs/armazenamento-grupo-2.md`); sem ele, o `RepositorioEmMemoria` atende a porta com a fixture e o histórico do Edifício 41 publicados pelo G1. O adaptador do G2 deve:
   - aplicar os predicados no banco;
   - devolver o total filtrado do mesmo retrato de leitura;
   - levantar `DependenciaIndisponivel` em caso de falha ou timeout;

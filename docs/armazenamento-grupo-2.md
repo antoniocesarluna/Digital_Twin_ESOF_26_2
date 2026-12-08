@@ -3,7 +3,7 @@
 Integrantes: Fábio e Rodrigo Madera.
 
 O G2 guarda os objetos do G1 no **3DCityDB v5** (PostgreSQL 17, PostGIS 3.4, SRID 31983). O código é um módulo só,
-`campus_armazenamento.py`, configurado por `G2_DSN`. Este documento é o contrato de leitura e gravação (A-02).
+o pacote `campus_armazenamento`, configurado por `G2_DSN`. Este documento é o contrato de leitura e gravação (A-02).
 
 ```
 G5 ──▶ G4 (RepositorioCityDB) ──▶ campus_armazenamento ──▶ 3DCityDB
@@ -56,7 +56,7 @@ O `citydb-tool export citygml` exporta o campus com as geometrias, apenas as ver
 
 ## Testes
 
-`tests_g2/test_g2.py` (CI em `.github/workflows/g2-ci.yml`, com o 3DCityDB como serviço):
+`tests/armazenamento/test_integracao_citydb.py` (marcados `integracao`; no CI, job `testes` do `ci.yml`, com o 3DCityDB como serviço):
 o G4 lendo do G2 dá o mesmo resultado do catálogo em memória; a aprovação e a atualização no G3 aparecem no G4
 com histórico; o G2 fora do ar vira 503.
 

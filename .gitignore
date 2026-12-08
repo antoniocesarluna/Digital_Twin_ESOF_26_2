@@ -1,9 +1,13 @@
 *.egg-info/
 *.pyc
-.coverage
+.DS_Store
+.coverage*
 .ingestao/
+.mypy_cache/
 .ogc-schemas/
 .pytest_cache/
+.ruff_cache/
+.venv/
 /.catalogo/
 /.ingestao/
 __pycache__/

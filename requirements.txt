@@ -1,8 +1,22 @@
+# Dependências de execução de todos os serviços Python (G1, G2, G3 e G4).
+# Desenvolvimento, testes e CI: requirements-dev.txt.
+
+# Campus Domain (G1)
 jsonschema>=4.18
 referencing
 shapely>=2.0
 pyproj>=3.6
 pyld
-pytest
-pytest-cov
-openapi-spec-validator
+
+# APIs de ingestão (G3) e catálogo (G4)
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+PyYAML>=6,<7
+
+# Spatial Storage (G2): 3DCityDB
+psycopg[binary]>=3.2,<4
+
+# Ingestão (G3): eventos no RabbitMQ e conversão de KML/DXF
+pika>=1.3,<2
+defusedxml>=0.7,<1
+ezdxf>=1.4,<2
