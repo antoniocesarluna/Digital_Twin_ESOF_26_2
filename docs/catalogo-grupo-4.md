@@ -1,8 +1,8 @@
 # Catálogo e Busca de Objetos do Campus — Grupo 4
 
-Versão v0.1 do contrato e da API de consulta do catálogo. A especificação completa, com requisitos, regras e cenários de aceitação, está em [especificacao-grupo-4.docx](especificacao-grupo-4.docx).
+**Contrato v1.0.0, aprovado pelos professores e pelo G5 em 08/12/2026 (A-01).** A especificação, com requisitos, regras e cenários de aceitação, está em [especificacao-grupo-4.docx](especificacao-grupo-4.docx). É a minuta 0.1.0 que foi aprovada; as mudanças posteriores estão em [Histórico do contrato](#histórico-do-contrato).
 
-O [OpenAPI](../openapi/catalogo.openapi.yaml) é a fonte de verdade: a API real serve esse mesmo documento em `/openapi.json`, e o mock usa o mesmo arquivo. O contrato ainda é uma **proposta** que depende de aprovação (A-01). A implementação já segue o contrato para que a integração com o G5 comece pelo mock e passe ao provedor real sem mudanças.
+O [OpenAPI](../openapi/catalogo.openapi.yaml) é a fonte de verdade: a API real serve esse mesmo documento em `/openapi.json`, e o mock usa o mesmo arquivo.
 
 ## O que o catálogo faz
 
@@ -14,6 +14,7 @@ O catálogo é um modelo de leitura dos objetos publicados: Edificação, Via, P
 | `GET /v1/objetos/{objetoId}` | `application/geo+json`: `Feature` | Retrato corrente pelo IRI completo |
 | `GET /v1/objetos/{objetoId}/versoes` | `application/json` | Resumo das versões, da mais recente para a mais antiga |
 | `GET /v1/objetos/{objetoId}/versoes/{versao}` | `application/json` | Retrato histórico, com a `feature` |
+| `GET /saude` | `application/json` | Rota pública, sem token: `200` quando o repositório de leitura responde e `503` quando não responde |
 
 Regras principais:
 
@@ -34,14 +35,24 @@ Na raiz do repositório, com Python 3.11 ou superior:
 python3 -m venv .catalogo/venv
 source .catalogo/venv/bin/activate
 python -m pip install -r requirements-g4.txt
-export CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}'
-export CATALOGO_ORIGENS='http://localhost:5173'
+export CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"leitor"}}'
+export CATALOGO_ORIGENS='http://localhost:8080'
 python -m uvicorn campus_catalog.api:criar_app --factory --host 127.0.0.1 --port 8004
 ```
 
-Os tokens são exemplos locais. Sem `CATALOGO_TOKENS`, todas as rotas recusam acesso. Por padrão, a consulta é permitida aos perfis já usados pelo G3 (`autor`, `revisor`). Use `CATALOGO_PERFIS_CONSULTA` para mudar essa lista até que o acordo de identidade seja fechado (A-03). `CATALOGO_ORIGENS` recebe as origens do G5, separadas por vírgula.
+| Variável | Uso |
+| --- | --- |
+| `CATALOGO_TOKENS` | JSON `{token: {usuario, perfil}}`. Tem precedência sobre o arquivo. |
+| `CATALOGO_TOKENS_ARQUIVO` | Caminho de um arquivo JSON no mesmo formato: o arquivo único de identidades proposto para G3, G4 e G5 (A-03). |
+| `CATALOGO_PERFIS_CONSULTA` | Perfis que podem consultar, separados por vírgula. Padrão: `leitor`, `autor` e `revisor`. |
+| `CATALOGO_ORIGENS` | Origens liberadas no CORS, separadas por vírgula. O G5 usa o proxy PHP e não precisa de CORS. |
+| `G2_DSN` | Lê do 3DCityDB por meio do G2 (`RepositorioCityDB`). Sem ela, o catálogo usa a fixture em memória. |
+| `CATALOGO_MODELO` | No modo em memória, troca a fixture de 12 objetos por outra, como `examples/valid/modelo-campus-completo.json`. |
+
+Os tokens são exemplos locais. Sem tokens configurados, todas as rotas, exceto `/saude`, recusam acesso.
 
 ```bash
+curl -s 'http://localhost:8004/saude'
 curl -s 'http://localhost:8004/v1/objetos?tipo=PontoDeInteresse&categoria=achados-e-perdidos&bbox=-46.653,-23.549,-46.650,-23.546' \
   -H 'Authorization: Bearer token-leitor'
 curl -s 'http://localhost:8004/v1/objetos?q=computacao' -H 'Authorization: Bearer token-leitor'
@@ -49,17 +60,17 @@ curl -s 'http://localhost:8004/v1/objetos?centro=-46.65132821,-23.54799468&raio=
 curl -s 'http://localhost:8004/v1/objetos/urn:upm:campus-hig:edificacao:41/versoes' -H 'Authorization: Bearer token-leitor'
 ```
 
-Com Docker, `docker compose -f docker-compose.g4.yml up -d g4-catalogo` sobe a API em `http://localhost:8004`.
+Com Docker, `docker compose up -d g4-catalogo` sobe a API em `http://localhost:8004`, lendo do 3DCityDB que o G3 carrega ao iniciar. O `docker compose up -d --build` sobe a pilha inteira, com a interface do G5 em `http://localhost:8080`.
 
 ## Executar o mock
 
 ```bash
-docker compose -f docker-compose.g4.yml up -d g4-mock
+docker compose up -d g4-mock
 # ou, sem Docker:
-npx @stoplight/prism-cli@5 mock -h 127.0.0.1 -p 4014 openapi/catalogo.openapi.yaml
+npx @stoplight/prism-cli@5 mock --multiprocess=false -h 127.0.0.1 -p 4014 openapi/catalogo.openapi.yaml
 ```
 
-O mock escuta em `http://localhost:4014` e exige um `Authorization: Bearer` qualquer. Para escolher um exemplo, envie o cabeçalho `Prefer`:
+O mock escuta em `http://localhost:4014` e exige um `Authorization: Bearer` qualquer, exceto em `/saude`. Em Docker, o Prism precisa de `--multiprocess=false`, como no mock do G3; sem essa opção ele não responde. Para escolher um exemplo, envie o cabeçalho `Prefer`:
 
 | Cenário | Requisição |
 | --- | --- |
@@ -87,10 +98,31 @@ python -m pytest -q tests_g4 --cov=campus_catalog
 | `tests_g4/test_api.py` | CT-01 a CT-16 contra a API real; cada corpo é validado contra o schema da rota no OpenAPI |
 | `tests_g4/test_openapi.py` | OpenAPI 3.1 válido; exemplos conformes e idênticos às respostas reais; enumerações iguais aos vocabulários do G1; limites do contrato iguais aos da implementação |
 | `tests_g4/test_pact.py` | CT-17: o consumidor G5 gera o pacto com o Pact e o provedor G4 real o verifica em uvicorn, com estados preparados |
+| `tests_g4/test_repositorio_citydb.py` | `RepositorioCityDB` sem banco: busca textual e paginação no G4, versões, e falhas do driver (conexão, timeout, conexão perdida) virando `503` |
+| `tests_g4/test_versionamento.py` | O detector de mudanças incompatíveis classifica MAJOR, MINOR e PATCH e exige o incremento de versão |
 
-O workflow `.github/workflows/g4-ci.yml` executa ruff, mypy, os testes com cobertura mínima de 85% e um smoke test do mock.
+O workflow `.github/workflows/g4-ci.yml` executa ruff, mypy, os testes com cobertura mínima de 85%, o detector de mudanças incompatíveis e um smoke test do mock pelo `docker-compose.yml`. A leitura contra um 3DCityDB real é testada no CI do G2 (`tests_g2`).
 
 Quando um vocabulário do G1 mudar, `test_enumeracoes_sao_os_vocabularios_do_g1` falha até o contrato do G4 ser atualizado. Esse é o aviso previsto pela política de versionamento do G1 (seção 6.1): um novo valor de vocabulário é uma mudança MINOR.
+
+## Histórico do contrato
+
+| Versão | Data | Mudança |
+| --- | --- | --- |
+| 0.1.0 | 02/12/2026 | Minuta da especificação e do OpenAPI, integrada no PR #3. |
+| 1.0.0 | 08/12/2026 | Contrato aprovado pelos professores e pelo G5 (A-01). Nova rota pública `GET /saude` (mudança MINOR). |
+
+A partir da 1.0.0 vale a mesma política do Campus Domain (seção 4.6.1 do documento consolidado):
+
+- **MAJOR:** remover rota, operação, parâmetro, resposta ou schema; tornar parâmetro ou campo obrigatório; restringir tipo ou enumeração; exigir credencial onde não havia.
+- **MINOR:** rota, operação, parâmetro opcional, resposta, schema ou valor de enumeração novos.
+- **PATCH:** descrições e exemplos, sem efeito na validação.
+
+`tools/detectar_breaking_change_catalogo.py` compara o contrato com a base do pull request e bloqueia o CI quando `info.version` não acompanha a mudança. Mudanças MAJOR exigem aviso ao G5 e nova aprovação.
+
+```bash
+python tools/detectar_breaking_change_catalogo.py --base origin/main
+```
 
 ## Integração
 
@@ -106,22 +138,24 @@ Quando um vocabulário do G1 mudar, `test_enumeracoes_sao_os_vocabularios_do_g1`
 
   As exceções ficam em `campus_catalog/erros.py`. Dados que o catálogo não consegue representar, como geometria malformada ou Feature fora do schema do contrato, viram `503 DADOS_INVALIDOS`, e não um `500` ou um `200` fora do contrato.
 - **G3:** o catálogo não lê o banco da ingestão. Uma aprovação aparece no catálogo quando o objeto é persistido no repositório do G2. Por isso o primeiro recorte não depende de eventos (A-04).
-- **G5:** use o mock em `:4014` e, depois, a API em `:8004`. O pacto de exemplo em `tests_g4/test_pact.py` descreve o que o cliente consome. O G5 pode passar a manter esse lado consumidor.
+- **G5:** consome a API em `:8004` pelo proxy PHP. Para o indicador de estado, `GET /saude` é mais barato que `GET /v1/objetos?limite=1` e não precisa de token. O pacto em `tests_g4/test_pact.py` descreve o que o cliente consome. O G5 pode passar a manter esse lado consumidor.
+- **Identidade comum (A-03):** o G4 já lê o arquivo único proposto no documento consolidado (`CATALOGO_TOKENS_ARQUIVO`, formato `{token: {usuario, perfil}}`) e aceita o perfil `leitor`. Para o mesmo arquivo servir aos três, o G3 precisa aceitar ou ignorar tokens de perfil `leitor`; hoje ele só aceita `autor` e `revisor`.
 
 ## Limitações conhecidas
 
-- Só o Edifício 41 tem histórico publicado pelo G1. Para os demais objetos, as rotas de versões retornam `503 HISTORICO_INDISPONIVEL`, em vez de uma versão 1 inventada (CT-14).
-- O exemplo de busca da §6.1 da especificação cita a longitude `-46.65172371`, copiada do exemplo do G3. A fixture do G1 tem `-46.65173371`. O contrato usa o valor do G1.
+- No modo em memória, só o Edifício 41 tem histórico publicado pelo G1. Para os demais objetos, as rotas de versões retornam `503 HISTORICO_INDISPONIVEL`, em vez de uma versão 1 inventada (CT-14).
+- Com o G2, todo objeto tem histórico, mas ele começa na carga inicial do G3: as duas versões do Edifício 41 publicadas pelo G1 não estão no 3DCityDB. Carregá-las é pendência do G2 com o G1 (pendência 7 do documento consolidado).
+- As coordenadas dos exemplos do contrato acompanham a georreferência do G1 de 07/12/2026.
 - Sem cursores: a paginação por deslocamento não oferece snapshot entre páginas.
 - Consumo de eventos (CT-18), desativação de tipos sem `situacao` (A-05) e meta de desempenho (A-06) continuam pendentes de acordo.
 
-## Decisões pendentes
+## Decisões
 
-| ID | Decisão | Envolvidos |
-| --- | --- | --- |
-| A-01 | Aprovar rotas, projeções, filtros, erros, paginação e limites deste contrato | G4, G5 e professores |
-| A-02 | Publicar o contrato de leitura do G2: dados correntes, total consistente e histórico | G2 e G4 |
-| A-03 | Acordar o contrato de identidade e permissões | G3, G4 e G5 |
-| A-04 | Confirmar a leitura direta no primeiro recorte e o papel dos eventos | G2, G3 e G4 |
-| A-05 | Definir a desativação de tipos sem `situacao` | G1, G2, G3 e G4 |
-| A-06 | Acordar meta de desempenho, timeout e ambiente de medição | G2, G4 e professores |
+| ID | Decisão | Envolvidos | Situação |
+| --- | --- | --- | --- |
+| A-01 | Aprovar rotas, projeções, filtros, erros, paginação e limites deste contrato | G4, G5 e professores | **Resolvida** em 08/12/2026: contrato 1.0.0 |
+| A-02 | Publicar o contrato de leitura do G2: dados correntes, total consistente e histórico | G2 e G4 | Publicado em `docs/armazenamento-grupo-2.md` e em uso; falta a aprovação formal |
+| A-03 | Acordar o contrato de identidade e permissões | G3, G4 e G5 | Parte do G4 feita (perfil `leitor` e arquivo de tokens); falta o G3 |
+| A-04 | Confirmar a leitura direta no primeiro recorte e o papel dos eventos | G2, G3 e G4 | Leitura direta no 3DCityDB mantida; o G3 já publica eventos no RabbitMQ, e o consumo pelo G4 segue fora do recorte |
+| A-05 | Definir a desativação de tipos sem `situacao` | G1, G2, G3 e G4 | Aberta |
+| A-06 | Acordar meta de desempenho, timeout e ambiente de medição | G2, G4 e professores | Aberta; o G2 usa timeout de 5 s |
