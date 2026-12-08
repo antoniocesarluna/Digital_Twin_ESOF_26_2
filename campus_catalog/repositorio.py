@@ -131,7 +131,10 @@ class RepositorioCityDB:
         try:
             with g2.conectar(self.dsn) as conexao:
                 return funcao(conexao, *args, **kwargs)
-        except psycopg.OperationalError as exc:
+        except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+            # OperationalError cobre conexão recusada e statement_timeout (QueryCanceled);
+            # InterfaceError cobre conexão perdida no meio da consulta. Erros de
+            # programação (SQL inválido) continuam virando 500 para não mascarar bugs.
             raise DependenciaIndisponivel("G2 indisponível") from exc
 
     def buscar(self, filtros: Filtros, limite: int, deslocamento: int) -> Pagina:
