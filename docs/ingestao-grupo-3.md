@@ -23,7 +23,7 @@ Na raiz do repositório, com Python 3.11 ou superior, instale as dependências e
 ```bash
 python3 -m venv .ingestao/venv
 source .ingestao/venv/bin/activate
-python -m pip install -r requirements-g3.txt
+python -m pip install -r requirements.txt
 export INGESTAO_TOKENS='{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}'
 export INGESTAO_ORIGENS='http://localhost:5173'
 python -m uvicorn campus_ingestao.api:criar_app --factory --host 127.0.0.1 --port 8003
@@ -36,7 +36,7 @@ A API carrega a fixture do G1 na criação do banco SQLite. Use `INGESTAO_DB` pa
 Para executar os testes do G3:
 
 ```bash
-python -m pytest -q tests_g3
+python -m pytest -q tests/ingestao
 ```
 
 ## Executar o mock local
@@ -122,7 +122,7 @@ docker compose --profile eventos up -d --build g3-publicador
 
 O perfil usa a fila local `campus.demonstracao`. Para usar outro broker, execute `python -m campus_ingestao.publicador` com `INGESTAO_AMQP_URL` e o mesmo `INGESTAO_DB` da API. O publicador usa o exchange tópico durável `campus`, as chaves `campus.<tipo>` e o `idEvento` como `message_id`. Use o binding `campus.*` ou cubra todos os tipos, pois a falta de rota para o primeiro evento bloqueia os seguintes. `INGESTAO_AMQP_FILA` é opcional e permite provisionar essa fila no arranque.
 
-O publicador remove o evento do SQLite só após a confirmação do broker. Sem rota ou com o broker indisponível, o evento fica pendente e será tentado novamente. O consumidor deve deduplicar por `idEvento`, pois uma falha entre a confirmação e a remoção pode causar reentrega. Para testar com um RabbitMQ descartável, defina `G3_AMQP_URL_TESTE` e rode `python -m pytest -q tests_g3/test_publicador.py`.
+O publicador remove o evento do SQLite só após a confirmação do broker. Sem rota ou com o broker indisponível, o evento fica pendente e será tentado novamente. O consumidor deve deduplicar por `idEvento`, pois uma falha entre a confirmação e a remoção pode causar reentrega. Para testar com um RabbitMQ descartável, defina `G3_AMQP_URL_TESTE` e rode `python -m pytest -q tests/ingestao/test_publicador.py`.
 
 ## Interfaces de integração
 

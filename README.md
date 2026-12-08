@@ -1,148 +1,102 @@
-# Campus Domain — Grupo 1 · Gêmeo Digital Urbano do Campus
+# Gêmeo Digital Urbano do Campus
 
-Bounded Context **Campus Domain** (Core Domain & Ontologia GML) do projeto da disciplina de Engenharia de Software
-do PPGCA/Mackenzie. Integrantes: Antonio César Luna e Rodolfo Marino de Oliveira.
+Projeto da disciplina de Engenharia de Software do PPGCA/Mackenzie (Profs. Alexandre Cardoso e Fábio Lopes).
+Representação digital do Campus Higienópolis: edificações, vias, pontos de interesse e áreas verdes com geometria,
+atributos e histórico de versões, consultados num mapa e cadastrados por um fluxo com revisão.
 
-**Contrato v1.0.0 — aprovado pelos professores e pelos grupos consumidores.** JSON Schema é o único contrato (ADR-009).
+O sistema é dividido em cinco Bounded Contexts (DDD), um por grupo, ligados por contratos (SDD):
 
-## Conteúdo
+| Grupo | Contexto | Código | Contrato | Documentação |
+|---|---|---|---|---|
+| G1 | Campus Domain (Core Domain) | `campus_domain/` | `schemas/`, `openapi/campus-domain.openapi.json` (1.0.0) | [docs/campus-domain-grupo-1.md](docs/campus-domain-grupo-1.md) |
+| G2 | Spatial Storage (3DCityDB) | `campus_armazenamento/` | [docs/armazenamento-grupo-2.md](docs/armazenamento-grupo-2.md) | idem |
+| G3 | Object Ingestion | `campus_ingestao/` | `openapi/ingestao.openapi.yaml` (0.2.0) | [docs/ingestao-grupo-3.md](docs/ingestao-grupo-3.md) |
+| G4 | Catalog & Search | `campus_catalog/` | `openapi/catalogo.openapi.yaml` (1.0.0) | [docs/catalogo-grupo-4.md](docs/catalogo-grupo-4.md) |
+| G5 | Spatial Visualization | `public/`, `src/`, `templates/` | consome os OpenAPI de G3 e G4 | [docs/visualizacao-grupo-5.md](docs/visualizacao-grupo-5.md) |
 
-| Pasta | O que tem | Consumidores |
-|---|---|---|
-| `schemas/json/` | JSON Schema 2020-12: objetos, modelo do campus, histórico, eventos, vocabulário, relatório | todos |
-| `schemas/vocab/` | Vocabulários controlados com rótulos (consumo **obrigatório** pelo G5) e `index.json` | G4, G5 |
-| `schemas/jsonld/` | `@context` JSON-LD (termos da linguagem ubíqua → IRIs) | G4 |
-| `examples/` | Exemplos válidos e inválidos (um por invariante) derivados do mapa do campus | G2, G3 |
-| `campus_domain/` | Biblioteca: domínio, validação, GeoJSON, CityGML, histórico, eventos, auditoria, serviço HTTP | G3 |
-| `openapi/` | OpenAPI 3.1 do serviço, com exemplos reais (base do mock Prism) | G3, G5 |
-| `docs/` | Linguagem ubíqua, invariantes, ADRs, respostas dos professores, requisitos complementares | todos |
-| `tools/` | Geradores do contrato e do OpenAPI, detector de mudanças incompatíveis, conformidade OGC | CI |
+Fluxo: o G5 consulta o catálogo do G4, que lê do 3DCityDB por meio do G2; o cadastro passa do G5 ao G3, que valida
+com a biblioteca do G1 e, na aprovação, grava no G2 e publica o evento de domínio no RabbitMQ.
+Linguagem ubíqua, invariantes e ADRs estão em [docs/](docs/).
 
-## Uso rápido
-
-    pip install -r requirements.txt
-    pytest -q --cov=campus_domain                 # harness completo
-    python -m campus_domain.servico --porta 8001  # serviço real
-    docker compose up -d g1-campus-domain g1-mock # serviço (8081) + mock Prism (4010)
-
-Biblioteca (G3):
-
-    from campus_domain import validar_documento, de_geojson
-    docs = de_geojson(feature_desenhada_no_leaflet)          # WGS 84 -> EPSG:31983
-    rel = validar_documento(docs[0])
-    if not rel.valido: return 422, rel.para_dict()
-
-Serviço (G5): `GET /vocabularios/categoriaUso`, `GET /fixtures/campus?formato=geojson`, `POST /validacao`.
-
-## Versionamento
-
-Política MAJOR/MINOR/PATCH da seção 6.1 do documento do grupo, aplicada no CI por
-`tools/detectar_breaking_change.py --base <última tag>`. Tags: `g1-v0.1.0` (apresentada), `g1-v1.0.0` (aprovada).
-
-Geometrias dos exemplos são esquemáticas (mapa ilustrativo, sem base georreferenciada) e definitivas para o projeto (ADR-008).
-
-# Visual Campus Mackenzie · Grupo 5 · Gêmeo Digital Urbano
-
-Interface web do campus: mapa interativo (Leaflet) com os quatro tipos do contrato v1.0.0
-(Edificação, Via, Ponto de interesse, Área verde), busca e filtros pelo **catálogo real do G4**,
-rótulos vindos dos **vocabulários do G1** (ADR-010) e cadastro por desenho enviado ao **G3**
-(`POST /v1/submissoes`, operação `CADASTRO`, fica pendente de revisão).
-
-**Stack:** PHP 8.3 + [Twig](https://twig.symfony.com/) · [Bootstrap 5](https://getbootstrap.com/) · [Bootstrap Icons](https://icons.getbootstrap.com/) · [Leaflet](https://leafletjs.com/) · [Leaflet Draw](https://github.com/Leaflet/Leaflet.draw)
-
-## Como o G5 conversa com o resto
-
-O navegador só fala com o PHP (porta 8080). O `public/index.php` encaminha `/api/*` para os serviços
-e injeta os tokens, que nunca chegam ao navegador:
-
-| Rota do G5 | Destino | Uso |
-|---|---|---|
-| `/api/catalogo/v1/objetos...` | G4 `G4_URL` | busca, filtros, detalhes e versões |
-| `/api/ingestao/v1/submissoes` | G3 `G3_URL` | cadastro de edificação/ponto (autor) |
-| `/api/dominio/vocabularios/...` | G1 `G1_URL` | vocabulários (também lidos no servidor para montar os formulários) |
-| `/api/saude` | G1, G3, G4 | estado exibido nas pílulas do cabeçalho |
-
-Variáveis de ambiente (valores padrão entre parênteses): `G1_URL` (`http://localhost:8001`),
-`G3_URL` (`http://localhost:8003`), `G4_URL` (`http://localhost:8004`), `G3_TOKEN` (`token-autor`),
-`G4_TOKEN` (`token-leitor`), `HTTP_TIMEOUT` (`6`).
-
-Se o G4 estiver fora do ar, a tela mostra os dados de exemplo de `src/fallback.geojson`
-(gerado do campus completo do G1, já em WGS 84) e avisa no painel. Se o G1 estiver fora, os vocabulários
-são lidos de `schemas/vocab/`.
-
-## Rodar tudo com Docker
+## Executar com Docker
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait                         # interface, G1, G2, G3, G4 e mocks, com o campus completo
+python tools/verificar_pilha.py                             # verificação de ponta a ponta pela interface
+docker compose --profile eventos up -d --build g3-publicador  # opcional: RabbitMQ e publicador de eventos
 ```
 
-Abra http://localhost:8080. Portas: web 8080 · G1 8081 · G3 8003 · G4 8004 · G2 5432 · mocks 4010/4011/4014.
-Para ver só a interface com dados de exemplo: `docker compose up -d --build web` (sobe também as dependências).
+| Serviço | Porta | Serviço | Porta |
+|---|---|---|---|
+| Interface (G5) | 8080 | Ingestão (G3) | 8003 |
+| Campus Domain (G1) | 8081 | Catálogo (G4) | 8004 |
+| 3DCityDB (G2) | 5432 | Mocks Prism de G1, G3 e G4 | 4010, 4011, 4014 |
 
-## Rodar sem Docker (desenvolvimento)
+Um único `Dockerfile` gera duas imagens: o alvo `servicos` (Python, usado por G1, G3, publicador e G4, cada um
+com seu comando no `docker-compose.yml`) e o alvo `web` (PHP, interface do G5). As imagens rodam sem root e têm
+healthcheck. O `docker-compose.override.yml` só monta o código do G5 para edição ao vivo.
 
-Pré-requisitos: PHP 8.1+, Composer 2, Node 18+, Python 3.11+.
+Aprovar e rejeitar submissões ainda é feito pela API do G3 (seção 11.3 do documento consolidado):
 
 ```bash
-composer install          # Twig (vendor/)
-npm install               # Bootstrap, Leaflet... copiados para public/lib/
-
-# serviços Python (em outros terminais; veja a seção 4.2 da documentação)
-pip install -r requirements-g3.txt -r requirements-g4.txt
-python -m campus_domain.servico --porta 8001
-INGESTAO_MODELO=examples/valid/modelo-campus-completo.json \
-INGESTAO_TOKENS='{"token-autor":{"usuario":"autor.demo","perfil":"autor"},"token-revisor":{"usuario":"revisor.demo","perfil":"revisor"}}' \
-  python -m uvicorn campus_ingestao.api:criar_app --factory --port 8003
-CATALOGO_MODELO=examples/valid/modelo-campus-completo.json \
-CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"autor"}}' \
-  python -m uvicorn campus_catalog.api:criar_app --factory --port 8004
-
-# interface (o roteador public/index.php trata estáticos e /api/*)
-php -S localhost:8080 -t public public/index.php
+curl -s http://localhost:8003/v1/submissoes -H "Authorization: Bearer token-revisor"
+curl -s -X POST http://localhost:8003/v1/submissoes/ID/aprovar -H "Authorization: Bearer token-revisor" -H 'If-Match: "1"'
 ```
 
-> O mapa usa imagem de satélite da Esri (padrão), CARTO ou OpenStreetMap, sem chave de API; precisa de internet.
-> `INGESTAO_MODELO` e `CATALOGO_MODELO` carregam o campus completo do G1 (53 edificações, 10 pontos de interesse,
-> 7 vias e 3 áreas verdes); sem elas, G3 e G4 usam a fixture reduzida de 12 objetos, como nos testes.
+## Desenvolvimento sem Docker
 
-## Como usar
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt          # requirements.txt (execução) + testes, lint e Pact
+pytest                                       # todos os contextos
+```
 
-1. **Explorar:** busque (nome, homenageado, unidade ou rua; sem acentos), ligue/desligue camadas e refine por uso e situação. Clique num item para voar até ele.
-2. **Cadastrar:** desenhe um **polígono** (edificação) ou um **marcador** (ponto de interesse). O tipo é definido pela geometria; categorias e situações vêm do G1. Portarias pedem número e endereço; edificações externas pedem endereço. Erros de domínio do G3 (códigos `G1-*`, invariantes `INV-*`) aparecem no formulário.
-3. **Eventos:** registro das chamadas reais (método, rota, status, tempo, `X-Request-Id`).
-
-A proposta enviada aparece tracejada no mapa até ser aprovada por um revisor no G3
-(`POST /v1/submissoes/{id}/aprovar`). A aprovação é gravada no 3DCityDB (G2), e o G4 lê de lá:
-o objeto aprovado aparece no mapa na próxima consulta.
+Cada serviço sobe como descrito na documentação do seu grupo. Sem `G2_DSN`, G3 e G4 usam bancos próprios
+(SQLite e memória) e a aprovação não aparece no catálogo.
 
 ## Estrutura
 
-```
-├── Dockerfile / Dockerfile.g1 / Dockerfile.g3   # web (G5), domínio (G1), ingestão (G3)
-├── src/config.php        # serviços, tokens, tipos e cores
-├── src/vocab.php         # vocabulários do G1 (com reserva em schemas/vocab)
-├── src/proxy.php         # proxy /api/* e saúde dos serviços
-├── src/fallback.geojson  # dados de exemplo (WGS 84) quando o G4 está fora
-├── public/index.php      # roteador + página Twig
-├── public/assets/        # app.css (tema Mackenzie) e app.js
-└── templates/            # base, index e partials (_brand, _tab_*)
+```text
+├── campus_domain/          G1 — biblioteca, validação, GeoJSON, CityGML, serviço HTTP
+├── campus_armazenamento/   G2 — leitura e gravação no 3DCityDB
+├── campus_ingestao/        G3 — API de submissão e revisão, conversão KML/DXF, publicador
+├── campus_catalog/         G4 — API de consulta
+├── public/ src/ templates/ G5 — interface PHP + Leaflet
+├── schemas/ examples/      contrato do G1: JSON Schema, vocabulários, exemplos válidos e inválidos
+├── openapi/                contratos HTTP de G1, G3 e G4
+├── tests/                  dominio/ (G1), armazenamento/ (G2), ingestao/ (G3), catalogo/ (G4)
+├── tools/                  geradores do contrato, detectores de mudança incompatível, verificação da pilha
+├── docs/                   documentação por grupo, linguagem ubíqua, invariantes, ADRs
+├── Dockerfile              alvos servicos (Python) e web (PHP)
+├── docker-compose.yml      pilha completa e mocks
+├── requirements.txt        dependências de execução de todos os serviços Python
+└── requirements-dev.txt    testes, lint, tipos e ferramentas do CI
 ```
 
-## Problemas comuns
+## Testes
 
-| Sintoma | Solução |
+`pytest` roda os testes de todos os contextos a partir de `tests/`. Os testes marcados `integracao` precisam de
+serviços externos e são pulados sem eles:
+
+```bash
+docker compose up -d --wait g2-citydb && docker compose --profile eventos up -d --wait g3-rabbitmq
+G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb \
+G3_AMQP_URL_TESTE='amqp://campus:campus-local@localhost:5672/%2F' pytest -m integracao
+```
+
+Os testes de integração do G2 apagam os objetos do campus nesse banco; depois, `docker compose down -v` e suba de novo.
+
+## Integração contínua
+
+Um único workflow, [.github/workflows/ci.yml](.github/workflows/ci.yml):
+
+| Job | O que verifica |
 |---|---|
-| `vendor/autoload.php` não encontrado | `composer install` |
-| Sem estilo, mapa em branco ou 404 em `/lib/...` | `npm install` (ou `npm run assets`) |
-| Pílula do serviço apagada | O serviço não responde; confira a URL/porta e os tokens (`G3_TOKEN`, `G4_TOKEN`) |
-| "Catálogo (G4) indisponível" | Suba o G4 ou use `docker compose up -d --build` |
-| Mapa cinza, sem tiles | Verifique a conexão com a internet |
+| `qualidade` | ruff, mypy dos quatro pacotes, os três OpenAPI e o contrato do G1 regenerado igual ao versionado |
+| `testes` | todos os testes, com 3DCityDB e RabbitMQ como serviços, sem nenhum teste pulado e cobertura mínima de 85% |
+| `contratos` | detectores de mudança incompatível do G1 (contra a última tag `g1-v*`) e do G4 (contra a base do PR) |
+| `docker` | hadolint, `docker compose config`, build, pilha saudável, `tools/verificar_pilha.py`, mocks e serviços sem root |
+| `conformidade-gml` | CityGML exportado pelo G1 contra os XSD oficiais da OGC |
+| `publicar` | nas tags `g1-v*`, empacota a biblioteca do G1 e anexa o OpenAPI à release |
 
-# Spatial Storage · Grupo 2 · Gêmeo Digital Urbano
-
-`campus_armazenamento.py` grava os objetos do G1 no 3DCityDB v5 e os lê de volta. O G3 grava cada aprovação
-(e faz a carga inicial ao subir); o G4 lê dele quando `G2_DSN` está definido. Detalhes em
-[`docs/armazenamento-grupo-2.md`](docs/armazenamento-grupo-2.md).
-
-    docker compose up -d g2-citydb
-    G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb pytest tests_g2
+O histórico de mudanças do contrato do G1 e da organização do repositório está no [CHANGELOG.md](CHANGELOG.md).
