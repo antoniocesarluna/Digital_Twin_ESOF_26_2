@@ -134,6 +134,14 @@ def descrever_interacoes(pacto: Pact) -> None:
         .with_body(erro("NAO_AUTENTICADO"), content_type="application/json")
     )
     (
+        pacto.upon_receiving("a verificação de saúde do catálogo")
+        .given(PUBLICADOS)
+        .with_request("GET", "/saude")
+        .will_respond_with(200)
+        .with_body({"status": "ok", "versaoContrato": match.regex("1.0.0", regex=r"^\d+\.\d+\.\d+$")},
+                   content_type="application/json")
+    )
+    (
         pacto.upon_receiving("uma busca com o repositório fora do ar")
         .given(INDISPONIVEL)
         .with_request("GET", "/v1/objetos")
@@ -155,6 +163,8 @@ def exercitar_consumidor(base: str) -> None:
     assert status == 400 and corpo["erros"][0]["local"] == "bbox"
     status, cabecalhos, corpo = requisitar(base, "/v1/objetos", autenticar=False)
     assert status == 401 and cabecalhos["WWW-Authenticate"] == "Bearer"
+    status, _, saude = requisitar(base, "/saude", autenticar=False)
+    assert status == 200 and saude["status"] == "ok"
     status, _, corpo = requisitar(base, "/v1/objetos?q=fci")
     assert status == 503 and corpo["codigo"] == "DEPENDENCIA_INDISPONIVEL"
 
@@ -175,7 +185,7 @@ def test_consumidor_g5_gera_o_pacto(diretorio_pactos):
     (arquivo,) = diretorio_pactos.glob("*.json")
     conteudo = json.loads(arquivo.read_text("utf-8"))
     assert (conteudo["consumer"]["name"], conteudo["provider"]["name"]) == (CONSUMIDOR, PROVEDOR)
-    assert len(conteudo["interactions"]) == 6
+    assert len(conteudo["interactions"]) == 7
 
 
 def _porta_livre() -> int:

@@ -1,8 +1,11 @@
 """API de consulta do Catálogo do Campus (G4), conforme openapi/catalogo.openapi.yaml.
 
 Execução local:
-    CATALOGO_TOKENS='{"token-leitura":{"usuario":"leitor.demo","perfil":"autor"}}' \
+    CATALOGO_TOKENS='{"token-leitor":{"usuario":"leitor.demo","perfil":"leitor"}}' \
     python -m uvicorn campus_catalog.api:criar_app --factory --port 8004
+
+Identidades: CATALOGO_TOKENS (JSON) ou CATALOGO_TOKENS_ARQUIVO (caminho de um arquivo
+com o mesmo formato, proposto como arquivo único de G3, G4 e G5 na decisão A-03).
 """
 
 # Sem `from __future__ import annotations`: o FastAPI precisa resolver a
@@ -25,7 +28,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from campus_catalog.erros import DadosInvalidos, DependenciaIndisponivel, HistoricoIndisponivel
-from campus_catalog.filtros import ErroConsulta, interpretar_busca, interpretar_paginacao, interpretar_sem_parametros
+from campus_catalog.filtros import ErroConsulta, Filtros, interpretar_busca, interpretar_paginacao, interpretar_sem_parametros
 from campus_catalog.projecao import para_feature
 from campus_catalog.repositorio import RepositorioLeitura, carregar_padrao
 
@@ -34,8 +37,9 @@ CONTRATO = RAIZ / "openapi" / "catalogo.openapi.yaml"
 PADRAO_OBJETO_ID = re.compile(r"^urn:upm:campus-hig:(edificacao|via|poi|area-verde):[a-z0-9-]+$")
 PADRAO_VERSAO = re.compile(r"^[1-9][0-9]{0,8}$")
 PADRAO_REQUISICAO = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
-# Perfis do G3 aceitos para consulta até o acordo de identidade (decisão A-03).
-PERFIS_CONSULTA_PADRAO = ("autor", "revisor")
+# Perfis com permissão de consulta: o perfil `leitor` proposto para a identidade comum
+# (decisão A-03) e os perfis `autor` e `revisor` do G3.
+PERFIS_CONSULTA_PADRAO = ("leitor", "autor", "revisor")
 GEOJSON = "application/geo+json"
 
 log = logging.getLogger("campus_catalog")
@@ -66,6 +70,19 @@ def _identidades(dados: dict) -> dict[str, Identidade]:
             raise ValueError("CATALOGO_TOKENS deve mapear token para {usuario, perfil}")
         contas[token] = Identidade(usuario, perfil)
     return contas
+
+
+def _identidades_do_ambiente() -> dict:
+    """CATALOGO_TOKENS tem precedência; senão, CATALOGO_TOKENS_ARQUIVO; senão, nenhum token."""
+    if os.getenv("CATALOGO_TOKENS"):
+        return json.loads(os.environ["CATALOGO_TOKENS"])
+    arquivo = os.getenv("CATALOGO_TOKENS_ARQUIVO")
+    if arquivo:
+        dados = json.loads(Path(arquivo).read_text("utf-8"))
+        if not isinstance(dados, dict):
+            raise ValueError("CATALOGO_TOKENS_ARQUIVO deve conter um objeto {token: {usuario, perfil}}")
+        return dados
+    return {}
 
 
 def _lista_env(nome: str) -> list[str]:
@@ -100,7 +117,7 @@ def criar_app(
     perfis_consulta: list[str] | None = None,
 ) -> FastAPI:
     repo = repositorio if repositorio is not None else carregar_padrao()
-    contas = _identidades(identidades if identidades is not None else json.loads(os.getenv("CATALOGO_TOKENS", "{}")))
+    contas = _identidades(identidades if identidades is not None else _identidades_do_ambiente())
     origens = origens if origens is not None else _lista_env("CATALOGO_ORIGENS")
     perfis = frozenset(perfis_consulta or _lista_env("CATALOGO_PERFIS_CONSULTA") or PERFIS_CONSULTA_PADRAO)
 
@@ -201,6 +218,13 @@ def criar_app(
 
     def nao_encontrado() -> ErroCatalogo:
         return ErroCatalogo(404, "OBJETO_NAO_ENCONTRADO", "Objeto não encontrado.")
+
+    @app.get("/saude")
+    def saude(request: Request):
+        """Pública: indica se o catálogo consegue ler do repositório (G2 ou memória)."""
+        ler_parametros(interpretar_sem_parametros, request)
+        consultar(request, repo.buscar, Filtros(), 1, 0)
+        return {"status": "ok", "versaoContrato": contrato["info"]["version"]}
 
     @app.get("/v1/objetos")
     def buscar_objetos(request: Request, _: Autenticado):
