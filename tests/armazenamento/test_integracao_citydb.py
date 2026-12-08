@@ -1,6 +1,6 @@
 """G2 de ponta a ponta: G3 carrega e grava no 3DCityDB, G4 lê dele.
 
-    G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb pytest tests_g2
+    G2_DSN_TESTE=postgresql://citydb:citydb@localhost:5432/citydb pytest tests/armazenamento
 
 Atenção: apaga os objetos do campus nesse banco.
 """
@@ -15,9 +15,12 @@ import yaml
 from fastapi.testclient import TestClient
 
 DSN = os.getenv("G2_DSN_TESTE")
-pytestmark = pytest.mark.skipif(not DSN, reason="defina G2_DSN_TESTE com um 3DCityDB v5 (SRID 31983)")
+pytestmark = [
+    pytest.mark.integracao,
+    pytest.mark.skipif(not DSN, reason="defina G2_DSN_TESTE com um 3DCityDB v5 (SRID 31983)"),
+]
 
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parents[2]
 EXEMPLOS = yaml.safe_load((RAIZ / "openapi/ingestao.openapi.yaml").read_text("utf-8"))["components"]["examples"]
 CADASTRO = EXEMPLOS["CadastroPonto"]["value"]
 AUTOR = {"Authorization": "Bearer token-autor"}

@@ -1,7 +1,7 @@
 import pytest
-from conftest import carregar
 
 from campus_domain import chave_de_roteamento, criar_evento, validar_evento, validar_historico
+from tests.comum import carregar
 
 
 @pytest.fixture

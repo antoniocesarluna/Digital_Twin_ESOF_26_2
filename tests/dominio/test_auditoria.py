@@ -2,9 +2,8 @@
 import json
 import logging
 
-from conftest import carregar
-
 from campus_domain import para_geojson, validar, validar_historico
+from tests.comum import carregar
 
 
 def _linhas(caplog): return [json.loads(r.getMessage()) for r in caplog.records if r.name == "campus_domain.auditoria"]

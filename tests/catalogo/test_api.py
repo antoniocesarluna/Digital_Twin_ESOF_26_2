@@ -6,7 +6,11 @@ import logging
 from urllib.parse import quote
 
 import pytest
-from apoio import (
+
+from campus_catalog.espacial import para_canonico
+from campus_catalog.projecao import _area_assinada
+from campus_catalog.repositorio import DependenciaIndisponivel, RepositorioEmMemoria, carregar_padrao
+from tests.catalogo.apoio import (
     ACHADOS,
     ED41,
     LEITOR,
@@ -22,10 +26,6 @@ from apoio import (
     repositorio_com,
     verificar_resposta,
 )
-
-from campus_catalog.espacial import para_canonico
-from campus_catalog.projecao import _area_assinada
-from campus_catalog.repositorio import DependenciaIndisponivel, RepositorioEmMemoria, carregar_padrao
 
 BUSCA = "/v1/objetos"
 OBJETO = "/v1/objetos/{objetoId}"
@@ -425,7 +425,7 @@ def test_arquivo_de_tokens_invalido_falha_na_criacao(tmp_path, monkeypatch, cont
 
 # /saude
 def test_saude_e_publica_e_informa_a_versao_do_contrato(api):
-    from apoio import CONTRATO
+    from tests.catalogo.apoio import CONTRATO
     resposta = api.get("/saude")
     assert verificar_resposta(resposta, "/saude", 200) == {"status": "ok", "versaoContrato": CONTRATO["info"]["version"]}
     assert "X-Request-Id" in resposta.headers
@@ -484,7 +484,7 @@ def test_rota_e_metodo_desconhecidos_usam_o_formato_de_erro(api):
 
 
 def test_contrato_servido_e_o_yaml(api):
-    from apoio import CONTRATO
+    from tests.catalogo.apoio import CONTRATO
     servido = api.get("/openapi.json").json()
     assert servido["paths"] == CONTRATO["paths"]
     assert servido["components"] == CONTRATO["components"]

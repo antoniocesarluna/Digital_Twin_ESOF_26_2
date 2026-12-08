@@ -2,7 +2,7 @@
 import importlib.util
 import pathlib
 
-spec = importlib.util.spec_from_file_location("bc", pathlib.Path(__file__).resolve().parents[1] / "tools/detectar_breaking_change.py")
+spec = importlib.util.spec_from_file_location("bc", pathlib.Path(__file__).resolve().parents[2] / "tools/detectar_breaking_change.py")
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 BASE = {"type": "object", "required": ["a"], "properties": {"a": {"type": "string"}, "c": {"enum": ["x", "y"]}}}
 

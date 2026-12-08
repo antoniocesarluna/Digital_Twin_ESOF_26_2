@@ -53,7 +53,7 @@ def test_inv07_portaria_sem_endereco():
                                categoria="portaria", geometria=Geometria("Point", (0, 0)), numero_portaria=1)
 
 def test_rnf01_dominio_sem_dependencia_de_infraestrutura():
-    fonte = (pathlib.Path(__file__).resolve().parents[1] / "campus_domain/dominio.py").read_text("utf-8")
+    fonte = (pathlib.Path(__file__).resolve().parents[2] / "campus_domain/dominio.py").read_text("utf-8")
     mods = {n.names[0].name.split(".")[0] for n in ast.walk(ast.parse(fonte)) if isinstance(n, ast.Import)}
     mods |= {n.module.split(".")[0] for n in ast.walk(ast.parse(fonte)) if isinstance(n, ast.ImportFrom) and n.module}
     assert not mods & {"json", "xml", "lxml", "sqlite3", "psycopg", "requests", "http", "urllib"}

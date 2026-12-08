@@ -9,12 +9,12 @@ import contextlib
 import psycopg
 import psycopg.errors
 import pytest
-from apoio import ED41, LEITOR, carregar, criar_cliente, verificar_resposta
 
 import campus_armazenamento as g2
 from campus_catalog.filtros import Filtros
 from campus_catalog.repositorio import RepositorioCityDB, carregar_padrao
 from campus_catalog.texto import termos
+from tests.catalogo.apoio import ED41, LEITOR, carregar, criar_cliente, verificar_resposta
 
 MODELO = carregar("examples/valid/modelo-campus-higienopolis.json")
 HISTORICO_41 = carregar("examples/valid/historico-edificacao-41.json")

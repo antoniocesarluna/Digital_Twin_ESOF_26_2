@@ -4,11 +4,11 @@ import copy
 import json
 
 import pytest
-from apoio import ED41, area_verde_utm, carregar, ponto_utm
 from shapely.geometry import shape
 
 from campus_catalog.espacial import dentro_do_raio, distancia_metros, intersecta_bbox, para_canonico, para_wgs84
 from campus_catalog.projecao import DadosInvalidos, _area_assinada, orientar, para_feature
+from tests.catalogo.apoio import ED41, area_verde_utm, carregar, ponto_utm
 
 CENTRO = (-46.6515, -23.5478)
 

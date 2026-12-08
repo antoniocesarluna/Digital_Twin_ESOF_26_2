@@ -6,7 +6,8 @@ import subprocess
 import sys
 
 import pytest
-from apoio import CONTRATO, RAIZ
+
+from tests.catalogo.apoio import CONTRATO, RAIZ
 
 _spec = importlib.util.spec_from_file_location("detector_g4", RAIZ / "tools" / "detectar_breaking_change_catalogo.py")
 detector = importlib.util.module_from_spec(_spec)

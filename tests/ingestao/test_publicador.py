@@ -166,6 +166,7 @@ def test_cli_encaminha_configuracao_de_ambiente(monkeypatch):
     assert executar.call_args.args[0] == "/tmp/outro.sqlite3"
 
 
+@pytest.mark.integracao
 def test_rabbitmq_retem_sem_fila_e_entrega_apos_binding(repositorio):
     url = os.getenv("G3_AMQP_URL_TESTE")
     if not url:

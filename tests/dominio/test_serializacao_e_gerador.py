@@ -1,11 +1,11 @@
 import xml.etree.ElementTree as ET
 
 import pytest
-from conftest import carregar
 from pyld import jsonld
 
 from campus_domain import de_dict, gerar_campus, para_dict, para_gml, para_jsonld, validar_modelo
 from campus_domain.serializacao.gml import NS
+from tests.comum import carregar
 
 
 @pytest.mark.parametrize("i", range(12))

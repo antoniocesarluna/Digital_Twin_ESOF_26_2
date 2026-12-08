@@ -13,7 +13,7 @@ from campus_catalog.api import criar_app
 from campus_catalog.espacial import para_canonico
 from campus_catalog.repositorio import RepositorioEmMemoria, carregar_padrao
 
-RAIZ = pathlib.Path(__file__).resolve().parents[1]
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
 CONTRATO = yaml.safe_load((RAIZ / "openapi" / "catalogo.openapi.yaml").read_text("utf-8"))
 EXEMPLOS = CONTRATO["components"]["examples"]
 _URI = "urn:g4:catalogo"

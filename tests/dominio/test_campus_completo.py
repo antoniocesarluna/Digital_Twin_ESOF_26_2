@@ -2,9 +2,8 @@
 import importlib.util
 from collections import Counter
 
-from conftest import RAIZ, carregar
-
 from campus_domain import validar_modelo
+from tests.comum import RAIZ, carregar
 
 spec = importlib.util.spec_from_file_location("mapa", RAIZ / "tools/dados_mapa_campus.py")
 MAPA = importlib.util.module_from_spec(spec); spec.loader.exec_module(MAPA)

@@ -16,10 +16,10 @@ import urllib.request
 
 import pytest
 import uvicorn
-from apoio import ACHADOS, ED41, TOKENS, RepositorioFalho, RepositorioTrocavel
 
 from campus_catalog.api import criar_app
 from campus_catalog.repositorio import DependenciaIndisponivel, carregar_padrao
+from tests.catalogo.apoio import ACHADOS, ED41, TOKENS, RepositorioFalho, RepositorioTrocavel
 
 pact = pytest.importorskip("pact")
 from pact import Pact, Verifier, match  # noqa: E402

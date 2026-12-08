@@ -5,10 +5,10 @@ import urllib.error
 import urllib.request
 
 import pytest
-from conftest import RAIZ, carregar
 from openapi_spec_validator import validate
 
 from campus_domain.servico import criar_servidor
+from tests.comum import RAIZ, carregar
 
 SPEC = RAIZ / "openapi/campus-domain.openapi.json"
 

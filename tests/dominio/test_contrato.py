@@ -2,10 +2,10 @@
 import json
 
 import pytest
-from conftest import RAIZ, carregar
 from jsonschema import Draft202012Validator
 
 from campus_domain import validar_documento
+from tests.comum import RAIZ, carregar
 
 SCHEMAS = sorted((RAIZ / "schemas/json").glob("*.schema.json"))
 VALIDOS = sorted((RAIZ / "examples/valid").glob("*.json"))

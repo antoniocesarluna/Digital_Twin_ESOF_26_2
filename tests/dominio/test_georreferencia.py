@@ -1,9 +1,10 @@
 """Georreferência do campus: prédios medidos no lugar certo, ruas medidas e quarteirão real."""
 import ast
 
-from conftest import RAIZ, carregar
 from pyproj import Transformer
 from shapely.geometry import LineString, Point, Polygon, shape
+
+from tests.comum import RAIZ, carregar
 
 PARA_UTM = Transformer.from_crs("EPSG:4326", "EPSG:31983", always_xy=True)
 

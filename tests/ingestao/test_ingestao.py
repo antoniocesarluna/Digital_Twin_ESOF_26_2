@@ -12,7 +12,7 @@ import yaml
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CONTRATO = yaml.safe_load((ROOT / "openapi/ingestao.openapi.yaml").read_text(encoding="utf-8"))
 EXEMPLOS = CONTRATO["components"]["examples"]
 IDENTIDADES = {

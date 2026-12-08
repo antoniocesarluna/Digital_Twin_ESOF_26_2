@@ -3,10 +3,10 @@
 import json
 
 import pytest
-from apoio import CONTRATO, EXEMPLOS, LEITOR, RAIZ, criar_cliente, resolver, validador
 from openapi_spec_validator import validate
 
 from campus_catalog import filtros
+from tests.catalogo.apoio import CONTRATO, EXEMPLOS, LEITOR, RAIZ, criar_cliente, resolver, validador
 
 OPERACOES = [(rota, metodo, op) for rota, metodos in CONTRATO["paths"].items() for metodo, op in metodos.items()]
 

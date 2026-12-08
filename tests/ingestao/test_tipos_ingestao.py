@@ -4,10 +4,10 @@ from copy import deepcopy
 from sqlite3 import connect
 
 import pytest
-from test_ingestao import AUTOR, DECISAO, REVISOR, ROTA, criar, registros, verificar_resposta
-from test_ingestao import ambiente as ambiente
 
 from campus_domain import validar_evento, validar_historico
+from tests.ingestao.test_ingestao import AUTOR, DECISAO, REVISOR, ROTA, criar, registros, verificar_resposta
+from tests.ingestao.test_ingestao import ambiente as ambiente
 
 CASOS = {
     "via": (
