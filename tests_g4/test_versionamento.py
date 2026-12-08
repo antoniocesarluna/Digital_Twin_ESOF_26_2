@@ -61,8 +61,35 @@ def _novo_campo_obrigatorio(doc):
     doc["components"]["schemas"]["Paginacao"]["required"].append("pagina")
 
 
+def _remover_alternativa_do_one_of(doc):
+    doc["components"]["schemas"]["Feature"]["oneOf"].pop()
+
+
+def _reduzir_limite_maximo(doc):
+    doc["components"]["parameters"]["Limite"]["schema"]["maximum"] = 50
+
+
+def _aumentar_tamanho_minimo_de_q(doc):
+    doc["components"]["parameters"]["Q"]["schema"]["minLength"] = 3
+
+
+def _trocar_schema_da_resposta(doc):
+    resposta = doc["paths"]["/v1/objetos"]["get"]["responses"]["200"]["content"]["application/geo+json"]
+    resposta["schema"] = {"$ref": "#/components/schemas/Feature"}
+
+
+def _remover_tipo_de_midia(doc):
+    del doc["components"]["responses"]["NaoAutenticado"]["content"]["application/json"]
+
+
+def _restringir_formato_inline(doc):
+    doc["components"]["schemas"]["Saude"]["properties"]["versaoContrato"]["pattern"] = "^1\\."
+
+
 @pytest.mark.parametrize("mudar", [_remover_parametro_q, _remover_rota_de_versao, _parametro_obrigatorio, _restringir_enum,
-                                   _exigir_credencial_na_saude, _remover_resposta, _novo_campo_obrigatorio])
+                                   _exigir_credencial_na_saude, _remover_resposta, _novo_campo_obrigatorio,
+                                   _remover_alternativa_do_one_of, _reduzir_limite_maximo, _aumentar_tamanho_minimo_de_q,
+                                   _trocar_schema_da_resposta, _remover_tipo_de_midia, _restringir_formato_inline])
 def test_mudanca_incompativel_exige_major(mudar):
     novo = copy.deepcopy(CONTRATO)
     mudar(novo)
@@ -84,7 +111,16 @@ def _rota_nova(doc):
     doc["paths"]["/v1/categorias"] = {"get": {"responses": {"200": {"description": "ok"}}}}
 
 
-@pytest.mark.parametrize("mudar", [_parametro_opcional, _valor_novo_no_enum, _rota_nova])
+def _relaxar_limite_maximo(doc):
+    doc["components"]["parameters"]["Limite"]["schema"]["maximum"] = 200
+
+
+def _alternativa_nova_no_one_of(doc):
+    doc["components"]["schemas"]["Feature"]["oneOf"].append({"$ref": "#/components/schemas/Saude"})
+
+
+@pytest.mark.parametrize("mudar", [_parametro_opcional, _valor_novo_no_enum, _rota_nova, _relaxar_limite_maximo,
+                                   _alternativa_nova_no_one_of])
 def test_mudanca_compativel_exige_minor(mudar):
     novo = copy.deepcopy(CONTRATO)
     mudar(novo)
@@ -110,3 +146,25 @@ def test_cli_sem_contrato_na_base_nao_bloqueia():
     resultado = subprocess.run([sys.executable, "tools/detectar_breaking_change_catalogo.py", "--base", base_vazia],
                                cwd=RAIZ, capture_output=True, text=True)
     assert resultado.returncode == 0 and "nada a comparar" in resultado.stdout
+
+
+def test_parametros_movidos_para_o_nivel_do_caminho_nao_mudam_o_contrato():
+    novo = copy.deepcopy(CONTRATO)
+    caminho = novo["paths"]["/v1/objetos"]
+    caminho["parameters"] = caminho["get"].pop("parameters")
+    # Só a forma do documento muda: nenhuma regra de validação, então PATCH, e não remoção MAJOR.
+    assert detector.avaliar(CONTRATO, novo)[:2] == (PATCH, [(PATCH, "descrições ou exemplos alterados")])
+
+
+def test_parametro_da_operacao_tem_precedencia_sobre_o_do_caminho():
+    novo = copy.deepcopy(CONTRATO)
+    caminho = novo["paths"]["/v1/objetos"]
+    caminho["parameters"] = [{"name": "limite", "in": "query", "schema": {"type": "integer", "maximum": 10}}]
+    # O limite da operação (máximo 100) prevalece; o do caminho não restringe nada.
+    assert detector.avaliar(CONTRATO, novo)[0] == PATCH
+
+
+def test_cli_com_base_inexistente_falha_em_vez_de_desligar_a_verificacao():
+    resultado = subprocess.run([sys.executable, "tools/detectar_breaking_change_catalogo.py", "--base", "revisao-que-nao-existe"],
+                               cwd=RAIZ, capture_output=True, text=True)
+    assert resultado.returncode == 2 and "não encontrada" in resultado.stderr
