@@ -32,11 +32,13 @@ jobs:
       - name: OpenAPI de G1, G3 e G4 válidos
         run: |
           python - <<'EOF'
-          import json, yaml
+          import json, pathlib, yaml
           from openapi_spec_validator import validate
           for arquivo in ["openapi/campus-domain.openapi.json", "openapi/ingestao.openapi.yaml", "openapi/catalogo.openapi.yaml"]:
-              with open(arquivo, encoding="utf-8") as f:
-                  validate(json.load(f) if arquivo.endswith(".json") else yaml.safe_load(f))
+              caminho = pathlib.Path(arquivo).resolve()
+              texto = caminho.read_text(encoding="utf-8")
+              # base_uri: o OpenAPI do G1 referencia ../schemas/json/*.schema.json
+              validate(json.loads(texto) if arquivo.endswith(".json") else yaml.safe_load(texto), base_uri=caminho.as_uri())
               print("ok", arquivo)
           EOF
       - name: Contrato do G1 e OpenAPI regenerados = versionados
