@@ -1,17 +1,18 @@
 openapi: 3.1.0
 info:
   title: Ingestão de Objetos do Campus — Grupo 3
-  version: 0.1.0
+  version: 0.2.0
   description: >-
     Proposta para revisão. O G3 recebe desenhos do Leaflet, aplica as regras do
     Campus Domain v1.0.0 e submete o objeto à revisão antes de escrever no CityDB.
 servers:
-  - url: http://localhost:4013
+  - url: http://localhost:4011
     description: Mock Prism local
 security:
   - token: []
 tags:
   - name: Submissões
+  - name: Conversões
 paths:
   /v1/submissoes:
     post:
@@ -21,7 +22,8 @@ paths:
       description: >-
         A chave é vinculada ao autor autenticado e ao conteúdo. Repetições com a
         mesma chave e conteúdo retornam o resultado original. O G3 gera o IRI
-        no cadastro e reutiliza objetoId na atualização.
+        no cadastro e reutiliza objetoId na atualização. As geometrias chegam
+        em longitude e latitude WGS 84.
       parameters:
         - $ref: '#/components/parameters/ChaveIdempotencia'
       requestBody:
@@ -40,6 +42,14 @@ paths:
                 $ref: '#/components/examples/AtualizacaoPonto'
               atualizacaoEdificacao:
                 $ref: '#/components/examples/AtualizacaoEdificacao'
+              cadastroVia:
+                $ref: '#/components/examples/CadastroVia'
+              atualizacaoVia:
+                $ref: '#/components/examples/AtualizacaoVia'
+              cadastroAreaVerde:
+                $ref: '#/components/examples/CadastroAreaVerde'
+              atualizacaoAreaVerde:
+                $ref: '#/components/examples/AtualizacaoAreaVerde'
       responses:
         '201':
           description: Submissão criada e disponível para revisão
@@ -68,6 +78,14 @@ paths:
                   $ref: '#/components/examples/CadastroPendente'
                 edificacaoPendente:
                   $ref: '#/components/examples/EdificacaoPendente'
+                cadastroViaPendente:
+                  $ref: '#/components/examples/CadastroViaPendente'
+                atualizacaoViaPendente:
+                  $ref: '#/components/examples/AtualizacaoViaPendente'
+                cadastroAreaVerdePendente:
+                  $ref: '#/components/examples/CadastroAreaVerdePendente'
+                atualizacaoAreaVerdePendente:
+                  $ref: '#/components/examples/AtualizacaoAreaVerdePendente'
         '400':
           $ref: '#/components/responses/RequisicaoInvalida'
         '401':
@@ -97,6 +115,24 @@ paths:
                         regra: INV-09
                         local: /categoria
                         mensagem: A categoria deve pertencer ao vocabulário do G1.
+                classeInvalida:
+                  value:
+                    codigo: OBJETO_INVALIDO
+                    mensagem: O objeto possui erros de validação.
+                    detalhes:
+                      - codigo: G1-SCH-001
+                        regra: INV-09
+                        local: /classe
+                        mensagem: A classe da via deve ser publica ou interna.
+                coberturaInvalida:
+                  value:
+                    codigo: OBJETO_INVALIDO
+                    mensagem: O objeto possui erros de validação.
+                    detalhes:
+                      - codigo: G1-SCH-001
+                        regra: INV-09
+                        local: /cobertura
+                        mensagem: A cobertura deve ser arborea, gramado, jardim ou misto.
     get:
       tags: [Submissões]
       operationId: listarPendencias
@@ -177,6 +213,10 @@ paths:
                   $ref: '#/components/examples/Rejeitada'
                 conflito:
                   $ref: '#/components/examples/EmConflito'
+                cadastroViaPendente:
+                  $ref: '#/components/examples/CadastroViaPendente'
+                atualizacaoAreaVerdePendente:
+                  $ref: '#/components/examples/AtualizacaoAreaVerdePendente'
         '401':
           $ref: '#/components/responses/NaoAutenticado'
         '403':
@@ -213,6 +253,10 @@ paths:
               examples:
                 aprovada:
                   $ref: '#/components/examples/Aprovada'
+                cadastroViaAprovado:
+                  $ref: '#/components/examples/CadastroViaAprovado'
+                atualizacaoAreaVerdeAprovada:
+                  $ref: '#/components/examples/AtualizacaoAreaVerdeAprovada'
         '400':
           $ref: '#/components/responses/RequisicaoInvalida'
         '401':
@@ -244,6 +288,15 @@ paths:
           $ref: '#/components/responses/RevisaoDesatualizada'
         '428':
           $ref: '#/components/responses/RevisaoObrigatoria'
+        '503':
+          description: CityDB indisponível. A submissão permanece pendente com a mesma revisão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+              example:
+                codigo: DEPENDENCIA_INDISPONIVEL
+                mensagem: O CityDB está indisponível. Tente aprovar novamente.
   /v1/submissoes/{id}/rejeitar:
     parameters:
       - $ref: '#/components/parameters/SubmissaoId'
@@ -306,6 +359,83 @@ paths:
           $ref: '#/components/responses/RevisaoDesatualizada'
         '428':
           $ref: '#/components/responses/RevisaoObrigatoria'
+  /v1/arquivos/converter:
+    post:
+      tags: [Conversões]
+      operationId: converterArquivoVetorial
+      summary: Converter uma geometria KML ou DXF em GeoJSON WGS 84
+      description: >-
+        Recebe um arquivo de até 1 MiB codificado em Base64 e devolve uma Feature
+        com uma geometria 2D e propriedades vazias. O cliente preenche os
+        atributos de domínio antes de enviar a Feature para revisão.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [formato, conteudoBase64]
+              properties:
+                formato:
+                  enum: [KML, DXF]
+                conteudoBase64:
+                  type: string
+                  contentEncoding: base64
+                  minLength: 4
+                  maxLength: 1398104
+                crsOrigem:
+                  type: string
+                  minLength: 1
+                  maxLength: 32
+                  description: Identificador de autoridade do CRS do DXF, como EPSG:31983.
+              if:
+                properties:
+                  formato:
+                    const: DXF
+              then:
+                required: [crsOrigem]
+              else:
+                properties:
+                  crsOrigem: false
+            example:
+              formato: KML
+              conteudoBase64: PGttbCB4bWxucz0iaHR0cDovL3d3dy5vcGVuZ2lzLm5ldC9rbWwvMi4yIj48UGxhY2VtYXJrPjxQb2ludD48Y29vcmRpbmF0ZXM+LTQ2LjY1LC0yMy41NTwvY29vcmRpbmF0ZXM+PC9Qb2ludD48L1BsYWNlbWFyaz48L2ttbD4=
+      responses:
+        '200':
+          description: Feature em longitude e latitude WGS 84
+          content:
+            application/geo+json:
+              schema:
+                $ref: '#/components/schemas/FeatureConvertida'
+              example:
+                type: Feature
+                geometry:
+                  type: Point
+                  coordinates: [-46.65, -23.55]
+                properties: {}
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '413':
+          description: Arquivo acima do limite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+              example:
+                codigo: ARQUIVO_MUITO_GRANDE
+                mensagem: O arquivo vetorial pode ter até 1 MiB.
+        '422':
+          description: Formato, CRS, conteúdo ou geometria inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+              example:
+                codigo: ARQUIVO_VETORIAL_INVALIDO
+                mensagem: Informe o formato, o arquivo em Base64 e o CRS de origem para DXF.
 components:
   securitySchemes:
     token:
@@ -423,8 +553,8 @@ components:
       pattern: '^"[1-9][0-9]*"$'
     ObjetoId:
       type: string
-      description: IRI do contrato do G1 para os tipos deste recorte.
-      pattern: '^urn:upm:campus-hig:(edificacao|poi):[a-z0-9-]+$'
+      description: IRI do contrato do G1 com o segmento correspondente ao tipo do objeto.
+      pattern: '^urn:upm:campus-hig:(edificacao|poi|via|area-verde):[a-z0-9-]+$'
     Posicao:
       type: array
       description: Longitude e latitude em WGS 84.
@@ -437,6 +567,27 @@ components:
         - type: number
           minimum: -90
           maximum: 90
+    PontoGeoJSON:
+      type: object
+      additionalProperties: false
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Point
+        coordinates:
+          $ref: '#/components/schemas/Posicao'
+    LinhaGeoJSON:
+      type: object
+      additionalProperties: false
+      required: [type, coordinates]
+      properties:
+        type:
+          const: LineString
+        coordinates:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/Posicao'
     PoligonoGeoJSON:
       type: object
       additionalProperties: false
@@ -452,6 +603,22 @@ components:
             minItems: 4
             items:
               $ref: '#/components/schemas/Posicao'
+    FeatureConvertida:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      additionalProperties: false
+      required: [type, geometry, properties]
+      properties:
+        type:
+          const: Feature
+        geometry:
+          oneOf:
+            - $ref: '#/components/schemas/PontoGeoJSON'
+            - $ref: '#/components/schemas/LinhaGeoJSON'
+            - $ref: '#/components/schemas/PoligonoGeoJSON'
+        properties:
+          type: object
+          additionalProperties: false
     Feature:
       type: object
       additionalProperties: false
@@ -465,7 +632,7 @@ components:
           required: [type, coordinates]
           properties:
             type:
-              enum: [Point, Polygon]
+              enum: [Point, LineString, Polygon]
             coordinates:
               type: array
         properties:
@@ -482,15 +649,11 @@ components:
               type: string
               minLength: 1
             tipo:
-              enum: [PontoDeInteresse, Edificacao]
+              enum: [PontoDeInteresse, Edificacao, Via, AreaVerde]
       oneOf:
         - properties:
             geometry:
-              properties:
-                type:
-                  const: Point
-                coordinates:
-                  $ref: '#/components/schemas/Posicao'
+              $ref: '#/components/schemas/PontoGeoJSON'
             properties:
               required: [categoria]
               properties:
@@ -527,6 +690,31 @@ components:
                     properties:
                       geometria:
                         $ref: '#/components/schemas/PoligonoGeoJSON'
+        - properties:
+            geometry:
+              $ref: '#/components/schemas/LinhaGeoJSON'
+            properties:
+              required: [classe]
+              properties:
+                tipo:
+                  const: Via
+                classe:
+                  type: string
+                  description: Classe da via no G1, publica ou interna.
+                revestimento:
+                  type: string
+                  description: Revestimento da via no vocabulário do G1.
+        - properties:
+            geometry:
+              $ref: '#/components/schemas/PoligonoGeoJSON'
+            properties:
+              required: [cobertura]
+              properties:
+                tipo:
+                  const: AreaVerde
+                cobertura:
+                  type: string
+                  description: Cobertura vegetal no G1, arborea, gramado, jardim ou misto.
     Cadastro:
       type: object
       additionalProperties: false
@@ -554,22 +742,55 @@ components:
           minimum: 1
         feature:
           $ref: '#/components/schemas/Feature'
-      if:
-        properties:
-          feature:
+      allOf:
+        - if:
             properties:
-              properties:
+              feature:
                 properties:
-                  tipo:
-                    const: Edificacao
-      then:
-        properties:
-          objetoId:
-            pattern: '^urn:upm:campus-hig:edificacao:'
-      else:
-        properties:
-          objetoId:
-            pattern: '^urn:upm:campus-hig:poi:'
+                  properties:
+                    properties:
+                      tipo:
+                        const: Edificacao
+          then:
+            properties:
+              objetoId:
+                pattern: '^urn:upm:campus-hig:edificacao:'
+        - if:
+            properties:
+              feature:
+                properties:
+                  properties:
+                    properties:
+                      tipo:
+                        const: PontoDeInteresse
+          then:
+            properties:
+              objetoId:
+                pattern: '^urn:upm:campus-hig:poi:'
+        - if:
+            properties:
+              feature:
+                properties:
+                  properties:
+                    properties:
+                      tipo:
+                        const: Via
+          then:
+            properties:
+              objetoId:
+                pattern: '^urn:upm:campus-hig:via:'
+        - if:
+            properties:
+              feature:
+                properties:
+                  properties:
+                    properties:
+                      tipo:
+                        const: AreaVerde
+          then:
+            properties:
+              objetoId:
+                pattern: '^urn:upm:campus-hig:area-verde:'
     Submissao:
       $schema: https://json-schema.org/draft/2020-12/schema
       type: object
@@ -760,6 +981,74 @@ components:
             categoriaUso: ensino
             unidadesOcupantes: [FCI]
             situacao: ativo
+    CadastroVia:
+      value:
+        operacao: CADASTRO
+        feature: &propostaCadastroVia
+          type: Feature
+          geometry:
+            type: LineString
+            coordinates:
+              - [-46.65253, -23.545859]
+              - [-46.65248, -23.546087]
+          properties:
+            tipo: Via
+            nome: Caminho do setor norte
+            classe: interna
+            revestimento: intertravado
+    AtualizacaoVia:
+      value:
+        operacao: ATUALIZACAO
+        objetoId: urn:upm:campus-hig:via:rua-da-consolacao
+        versaoEsperada: 1
+        feature: &propostaAtualizacaoVia
+          type: Feature
+          geometry:
+            type: LineString
+            coordinates:
+              - [-46.65259696, -23.54907504]
+              - [-46.65236803, -23.54899602]
+              - [-46.64917296, -23.54788896]
+          properties:
+            tipo: Via
+            nome: Rua da Consolação
+            classe: publica
+            revestimento: asfalto
+    CadastroAreaVerde:
+      value:
+        operacao: CADASTRO
+        feature: &propostaCadastroAreaVerde
+          type: Feature
+          geometry:
+            type: Polygon
+            coordinates:
+              - - [-46.65213, -23.54604]
+                - [-46.65209, -23.54603]
+                - [-46.65208, -23.54606]
+                - [-46.65212, -23.54607]
+                - [-46.65213, -23.54604]
+          properties:
+            tipo: AreaVerde
+            nome: Canteiro do setor norte
+            cobertura: jardim
+    AtualizacaoAreaVerde:
+      value:
+        operacao: ATUALIZACAO
+        objetoId: urn:upm:campus-hig:area-verde:bosque-norte
+        versaoEsperada: 1
+        feature: &propostaAtualizacaoAreaVerde
+          type: Feature
+          geometry:
+            type: Polygon
+            coordinates:
+              - - [-46.6525017, -23.54585903]
+                - [-46.65221675, -23.54580282]
+                - [-46.65215278, -23.54606104]
+                - [-46.6525017, -23.54585903]
+          properties:
+            tipo: AreaVerde
+            nome: Bosque do setor norte
+            cobertura: arborea
     Pendente:
       value:
         id: 5523998e-d9eb-4afd-9422-f863c2abfc96
@@ -792,6 +1081,79 @@ components:
         autor: autor.demo
         enviadaEm: '2026-11-30T16:00:00-03:00'
         proposta: *propostaAtualizacaoEdificacao
+    CadastroViaPendente:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: PENDENTE
+        revisao: 1
+        operacao: CADASTRO
+        objetoId: urn:upm:campus-hig:via:4ae46be8-953d-4594-9bbf-dc839ae062cf
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaCadastroVia
+    AtualizacaoViaPendente:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: PENDENTE
+        revisao: 1
+        operacao: ATUALIZACAO
+        objetoId: urn:upm:campus-hig:via:rua-da-consolacao
+        versaoEsperada: 1
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaAtualizacaoVia
+    CadastroAreaVerdePendente:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: PENDENTE
+        revisao: 1
+        operacao: CADASTRO
+        objetoId: urn:upm:campus-hig:area-verde:927edd5d-01d3-4075-8187-68de50399b61
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaCadastroAreaVerde
+    AtualizacaoAreaVerdePendente:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: PENDENTE
+        revisao: 1
+        operacao: ATUALIZACAO
+        objetoId: urn:upm:campus-hig:area-verde:bosque-norte
+        versaoEsperada: 1
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaAtualizacaoAreaVerde
+    CadastroViaAprovado:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: APROVADA
+        revisao: 2
+        operacao: CADASTRO
+        objetoId: urn:upm:campus-hig:via:4ae46be8-953d-4594-9bbf-dc839ae062cf
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaCadastroVia
+        decisao: &decisaoExemplo
+          revisor: revisor.demo
+          decididaEm: '2026-11-30T16:05:00-03:00'
+        resultado:
+          objetoId: urn:upm:campus-hig:via:4ae46be8-953d-4594-9bbf-dc839ae062cf
+          versao: 1
+    AtualizacaoAreaVerdeAprovada:
+      value:
+        id: 5523998e-d9eb-4afd-9422-f863c2abfc96
+        estado: APROVADA
+        revisao: 2
+        operacao: ATUALIZACAO
+        objetoId: urn:upm:campus-hig:area-verde:bosque-norte
+        versaoEsperada: 1
+        autor: autor.demo
+        enviadaEm: '2026-11-30T16:00:00-03:00'
+        proposta: *propostaAtualizacaoAreaVerde
+        decisao: *decisaoExemplo
+        resultado:
+          objetoId: urn:upm:campus-hig:area-verde:bosque-norte
+          versao: 2
     Aprovada:
       value:
         id: 5523998e-d9eb-4afd-9422-f863c2abfc96
